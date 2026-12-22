@@ -13,7 +13,7 @@
 
   QUIM.modulo({
     id: 'nomenclatura', grupo: 'general', unidad: 'U3', orden: 4, corto: 'Fórmulas y nombres', titulo: 'Fórmulas y nombres',
-    idea: 'Las cargas positivas y las negativas tienen que sumar cero: de ahí salen los subíndices.',
+    idea: 'Un compuesto iónico es eléctricamente neutro: los subíndices salen del mínimo común múltiplo de las cargas del catión y del anión. El nombre de la IUPAC dice esa composición, y el número romano de Stock, la carga del metal.',
     controles: [
       { id: 'c', et: 'Catión', tipo: 'lista', ini: 'Al', ops: Object.entries(C).map(([k, x]) => [k, `${T(x.f)}  ${x.nombre}${x.rom ? `(${x.rom})` : ''}`]) },
       { id: 'a', et: 'Anión', tipo: 'lista', ini: 'SO4', ops: Object.entries(A).map(([k, x]) => [k, `${T(x.f)}  ${x.nombre}`]) },
@@ -29,7 +29,7 @@
       ...(r.aviso || r.funcion === 'Agua' ? [] : [['En agua', AGUA[r.agua], '']]), ...(r.uso ? [['Dónde aparece', r.uso, '']] : []),
     ],
     revision: (r) => [{ ok: true, t: `Las cargas se cancelan: +${r.carga} y −${r.carga}.` }, ...(r.aviso ? [{ ok: null, t: r.aviso }] : [])],
-    viendo: (r, p) => `Cada bloque es una carga. ${r.nC} ${T(C[p.c].f)} ${r.nC === 1 ? 'pone' : 'ponen'} ${r.carga} ${r.carga === 1 ? 'positiva' : 'positivas'} y ${r.nA} ${T(A[p.a].f)} ${r.nA === 1 ? 'pone' : 'ponen'} ${r.carga} ${r.carga === 1 ? 'negativa' : 'negativas'}: las dos torres quedan iguales y el compuesto es neutro.`,
+    viendo: (r, p) => `Cada cubo representa una carga elemental. ${r.nC} ${T(C[p.c].f)} ${r.nC === 1 ? 'aporta' : 'aportan'} ${r.carga} ${r.carga === 1 ? 'carga positiva' : 'cargas positivas'} y ${r.nA} ${T(A[p.a].f)} ${r.nA === 1 ? 'aporta' : 'aportan'} ${r.carga} ${r.carga === 1 ? 'negativa' : 'negativas'}: las dos columnas tienen la misma altura porque la unidad fórmula es neutra.`,
     ojo: 'El número romano dice cuánta carga tiene cada átomo del metal, no cuántos átomos hay. En el Fe₂O₃, óxido de hierro(III), hay dos hierros y cada uno es Fe³⁺.',
     modelo: (r, p) => [
       { t: 'Cargas iguales', f: '<i>n</i><sub>catión</sub>·<i>z</i><sub>catión</sub> = <i>n</i><sub>anión</sub>·<i>z</i><sub>anión</sub>', s: `${r.nC} × ${r.zc} = ${r.nA} × ${r.za} = <b>${r.carga}</b>` },
@@ -37,12 +37,24 @@
       ...(r.ox !== null ? [{ t: `Número de oxidación del ${D.ELEM[r.cen].nombre}`, f: 'La suma de los números de oxidación es la carga del ion', s: `${T(A[p.a].f)}: <i>x</i>${p.a === 'HCO3' ? ' + 1' : ''} + ${Q.analizar(A[p.a].f).el.O} × (−2) = −${r.za} → <i>x</i> = <b>${conSigno(r.ox)}</b>` }] : []),
     ],
     grafica(r) { const l = Object.entries(r.comp).sort((x, y) => y[1] - x[1]); return { tipo: 'barras', titulo: `El ${num(l[0][1], 0)} % de la masa es ${D.ELEM[l[0][0]].nombre}`, ejeY: { et: 'Parte de la masa', un: '%', min: 0, max: 100 }, cats: l.map((x) => x[0]), series: [{ nombre: 'Masa', color: 1, valores: l.map((x) => x[1]) }] }; },
+    niveles: 3,
     reto(z) {
+      if (z.nivel === 2) { let x; do x = Q.compuesto(z.de(Object.keys(C).filter((k) => k !== 'H')), z.de(Object.keys(A))); while (x.aviso); const el = Q.analizar(x.f).el, M = Q.masaMolar(x.f), k = z.de(Object.keys(el)), w = (100 * el[k] * D.ELEM[k].masa) / M; return { q: `¿Qué porcentaje en masa de ${D.ELEM[k].nombre} tiene el ${x.nombre}?`, r: w, un: '%', abs: 0.05, e: `Fórmula ${T(x.f)}, M = ${num(M, 2)} g/mol: ${el[k]} × ${num(D.ELEM[k].masa, 2)} ÷ ${num(M, 2)} × 100 = ${num(w, 2)} %.${k === 'Cl' && x.f.includes('ClO') ? ' El «cloro disponible» de los productos comerciales se expresa como Cl₂ equivalente y da otro número.' : ''}` }; }
+      if (z.nivel === 3) { const [f, ion, n, q, nom] = z.de([['Al2(SO4)3·14H2O', 'Al', 2, '³⁺', 'sulfato de aluminio comercial'], ['Al2(SO4)3·14H2O', 'SO4', 3, '²⁻', 'sulfato de aluminio comercial'], ['Ca(OH)2', 'OH', 2, '⁻', 'hidróxido de calcio'], ['FeCl3·6H2O', 'Fe', 1, '³⁺', 'cloruro férrico hexahidratado'], ['NaHCO3', 'HCO3', 1, '⁻', 'bicarbonato de sodio'], ['Na2CO3', 'CO3', 1, '²⁻', 'carbonato de sodio'], ['Ca(ClO)2', 'ClO', 2, '⁻', 'hipoclorito de calcio'], ['NaF', 'F', 1, '⁻', 'fluoruro de sodio']]), m = z.paso(5, 50, 5), Mf = Q.masaMolar(f), Mi = Q.masaMolar(ion), g = (m * n * Mi) / Mf; return { q: `¿Cuántos gramos de ${T(ion)}${q} hay en ${m} g de ${nom} (${T(f)})?`, r: g, un: 'g', e: `${m} g ÷ ${num(Mf, 2)} g/mol = ${num(m / Mf, 4)} mol; × ${n} ${T(ion)}${q} por unidad fórmula × ${num(Mi, 2)} g/mol = ${num(g, 2)} g.${f.includes('·') ? ' El agua de hidratación también pesa: por eso importa saber qué producto se dosifica.' : ''}` }; }
       if (z.ent(0, 2) === 0) { const [f, e] = z.de(OXID), n = Q.oxidacion(f)[e]; return { q: `¿Cuál es el número de oxidación del ${D.ELEM[e].nombre} en ${T(f)}?`, r: n, un: '', tol: 0, abs: 0.01, e: `La suma de todos da cero en un compuesto neutro: el ${D.ELEM[e].nombre} queda en ${conSigno(n)}.` }; }
       let x; do x = Q.compuesto(z.de(Object.keys(C).filter((k) => k !== 'H')), z.de(Object.keys(A))); while (x.aviso);
       const el = Q.analizar(x.f).el, M = Q.masaMolar(x.f); if (z.ent(0, 1)) return { q: `¿Cuál es la masa molar del ${x.nombre}?`, r: M, un: 'g/mol', tol: 0.01, e: `La fórmula es ${T(x.f)}: ${Object.entries(el).map(([s, n]) => `${n} × ${num(D.ELEM[s].masa, 2)}`).join(' + ')} = ${num(M, 2)} g/mol.` };
       const s = z.de(Object.keys(el)); return { q: `¿Cuántos átomos de ${D.ELEM[s].nombre} hay en una unidad de fórmula del ${x.nombre}?`, r: el[s], un: 'átomos', tol: 0, abs: 0.01, e: `Cargas ${x.zc}+ y ${x.za}−: la fórmula es ${T(x.f)}.` };
     },
+    teoria: [
+      { t: 'Iones y cargas', p: ['Los metales de los grupos 1, 2 y el aluminio forman cationes con carga igual a su número de electrones de valencia; los metales de transición pueden tener varias cargas (Fe²⁺ y Fe³⁺, Cu⁺ y Cu²⁺, Mn²⁺ a Mn⁷⁺ en compuestos). Los no metales forman aniones que completan su octeto (Cl⁻, O²⁻, S²⁻), y los oxoaniones son grupos covalentes con carga, como SO₄²⁻, NO₃⁻, CO₃²⁻ y PO₄³⁻.'] },
+      { t: 'Fórmulas de compuestos iónicos', p: ['La unidad fórmula combina cationes y aniones en la menor proporción entera que hace cero la carga total. Con cargas +a y −b, los subíndices son b/m y a/m, donde m es el máximo común divisor. Los iones poliatómicos que se repiten van entre paréntesis: Al₂(SO₄)₃, Ca(OH)₂, Ca(HCO₃)₂.'], ec: 'Σ(cargas) = 0' },
+      { t: 'Nomenclatura de la IUPAC', p: ['La IUPAC (2005) admite tres estilos. La nomenclatura estequiométrica indica las proporciones con prefijos (trióxido de dihierro); la de Stock indica la carga del metal con número romano (óxido de hierro(III)); la tradicional usa sufijos -oso e -ico (óxido férrico). Los oxoaniones terminan en -ato o en -ito según tengan más o menos oxígenos, y se añaden los prefijos per- e hipo- para los extremos (perclorato, clorato, clorito, hipoclorito).'] },
+      { t: 'Compuestos del tratamiento de agua', p: ['El sulfato de aluminio y el cloruro férrico coagulan; la cal hidratada (hidróxido de calcio) y el carbonato de sodio ablandan y corrigen el pH; el hipoclorito de sodio y el de calcio desinfectan; el permanganato de potasio oxida hierro y manganeso; el fluoruro de sodio y el ácido fluosilícico fluoran. Leer bien la fórmula evita errores de dosificación: no es lo mismo una dosis de Al₂(SO₄)₃ anhidro que de su hidrato comercial.'] },
+    ],
+    supuestos: ['Solo compuestos binarios y ternarios formados por un catión y un anión de las tablas; no se incluyen compuestos covalentes moleculares ni ácidos en fase gaseosa.', 'Los nombres siguen las recomendaciones de la IUPAC de 2005 y los nombres comunes de uso en tratamiento de agua.', 'La masa molar usa los pesos atómicos estándar de la IUPAC.'],
+    preguntas: ['¿Por qué el óxido de hierro(III) es Fe₂O₃ y no FeO₃?', 'Escribe la fórmula del hipoclorito de calcio y explica qué indican el prefijo y el sufijo del anión.', '¿Qué diferencia hay entre el sulfato de hierro(II) y el sulfato de hierro(III) en su uso como coagulante?', 'Una planta compra «sulfato de aluminio tipo A» con 17 % de Al₂O₃. ¿Qué fracción de la masa es aluminio?'],
+    fuentes: ['iupacRojo', 'chang', 'brown', 'romeroPurificacion'],
     escena: {
       cam: { az: 0.3, pol: 1.28, dist: 9.8, y: 1.75, ancho: 7 },
       crear(T3, g) {
