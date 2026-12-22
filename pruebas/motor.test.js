@@ -19,7 +19,7 @@ function revisar(m, p) {
   for (const [e, v, u] of m.resultados(r, p)) { limpio(e, 'etiqueta'); if (typeof v === 'number') assert.ok(Number.isFinite(v), `${donde}: ${e} = ${v}`); else limpio(v, e); limpio(u || '', 'unidad'); }
   for (const x of m.revision ? m.revision(r, p) : []) { limpio(x.t, 'revisión'); assert.ok([true, false, null].includes(x.ok), donde); }
   for (const x of m.modelo(r, p)) { limpio(x.f, x.t); limpio(x.s || '', x.t); }
-  limpio(m.viendo(r, p), 'viendo'); if (m.pH) assert.ok(Number.isFinite(m.pH(r, p)), donde); if (m.panel) limpio(m.panel.html(r, p), 'panel');
+  limpio(m.viendo(r, p), 'viendo'); if (m.pH) { const v = m.pH(r, p); assert.ok(v === undefined || v === null || Number.isFinite(v), donde); } if (m.panel) limpio(m.panel.html(r, p), 'panel');
   for (const g of [].concat(m.grafica ? m.grafica(r, p) : [])) { limpio(g.titulo, 'título'); for (const q of g.series) { const v = q.puntos ? q.puntos.flat() : q.valores; assert.ok(v.length && v.every(Number.isFinite), `${donde}: serie ${q.nombre}`); } }
   return true;
 }

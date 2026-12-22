@@ -117,10 +117,13 @@
       A: permeabilidad al agua (L/(m²·h·bar)); B: al soluto (L/(m²·h)); CP: polarización por concentración; dP: pérdida de presión (bar). */
   function osmosis({ sdt, t = 25, P, Y, A = 1, B = 0.05, CP = 1.1, dP = 1, eta = 0.8, erd = 0, Qp = 100 }) {
     if (!(Y > 0 && Y < 0.95)) err('La recuperación tiene que estar entre 1 % y 95 %.');
+    if (sdt / (1 - Y) > 250000) err('Con esta recuperación el concentrado pasaría de 250 g/L de sal y precipitaría en la membrana: baja la recuperación.');
     const Cm = sdt * (Math.log(1 / (1 - Y)) / Y) * CP, pm = presionOsmoticaSDT(Cm, t), NDP0 = P - dP / 2 - pm;
-    // Permeado: Cp = B·Cm/(Jw + B); se itera porque π del permeado resta un poco.
-    let Cp = 0, Jw = 0; for (let i = 0; i < 30; i++) { Jw = Math.max(0, A * (NDP0 + presionOsmoticaSDT(Cp, t))); Cp = Jw > 0 ? (B * Cm) / (Jw + B) : Cm; }
-    const rech = 1 - Cp / sdt, Cc = (sdt - Y * Cp) / (1 - Y), area = Jw > 0 ? (Qp * 1000) / 24 / Jw : Infinity, pf = presionOsmoticaSDT(sdt, t), pc = presionOsmoticaSDT(Cc, t);
+    // Permeado: Cp = B·Cm/(Jw + B). Jw = A·(NDP₀ + π(Cp)) tiene una sola raíz (el lado derecho baja con Jw): se busca por bisección.
+    let Jw = 0, Cp = Cm;
+    if (NDP0 > 0) { Jw = Q.biseccion((J) => J - A * (NDP0 + presionOsmoticaSDT((B * Cm) / (J + B), t)), 0, A * (NDP0 + presionOsmoticaSDT(Cm, t)) + 1, 80); Cp = (B * Cm) / (Jw + B); }
+    if (!(Jw > 0)) Cp = sdt; // sin flujo no hay permeado: el concentrado sale igual que la alimentación
+    const rech = Jw > 0 ? 1 - Cp / sdt : 0, Cc = Jw > 0 ? (sdt - Y * Cp) / (1 - Y) : sdt, area = Jw > 0 ? (Qp * 1000) / 24 / Jw : Infinity, pf = presionOsmoticaSDT(sdt, t), pc = presionOsmoticaSDT(Cc, t);
     const sec = ((P / eta - erd * (P - dP) * (1 - Y)) / Y) * (1e5 / 3.6e6), min = (pf * (Math.log(1 / (1 - Y)) / Y) * 1e5) / 3.6e6;
     return { Cm, pm, pf, pc, NDP: NDP0 + presionOsmoticaSDT(Cp, t), Jw, Cp, rech, Cc, area, sec, min, funciona: Jw > 0 && P > pc + dP };
   }
