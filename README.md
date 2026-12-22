@@ -83,6 +83,10 @@ Es una herramienta de estudio. Los modelos son simplificados y no reemplazan un 
 | `pruebas/` | Pruebas automáticas del motor y de los módulos |
 | `lib/` | Three.js y tipografías, con sus licencias |
 
+## La skill
+
+La carpeta `skill/` tiene la skill de Claude que genera y amplía este laboratorio (`simulador-quimica-agua.skill`). Ver `skill/README.md`.
+
 ## Autores
 
 Andrés Mauricio Peñaloza Fernández. 2026-2. Institución Universitaria de Santa Marta (USM)
