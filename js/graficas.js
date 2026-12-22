@@ -122,7 +122,7 @@
         const h = Math.max(0, b - a - (S.apilado ? 2 : 0)), r = Math.min(4, h, an / 2);
         const g = el('path', { d: `M${x} ${b - (S.apilado ? 2 : 0)}v${-(h - r)}q0 ${-r} ${r} ${-r}h${an - 2 * r}q${r} 0 ${r} ${r}v${h - r}z`, class: `gr-barra c${(s.colores && s.colores[i]) || s.color || 1}`, tabindex: 0 });
         svg.appendChild(g);
-        if (!S.apilado && an > 13 && v) cifras.push(el('text', { x: x + an / 2, y: a - 5, 'text-anchor': 'middle', class: 'gr-cifra' }, F().util(v)));
+        if (!S.apilado && !S.sinCifras && an > 13 && v && (paso > 34 || S.series.length > 1 || (s.colores && s.colores[i] !== (s.color || 1)) || S.destacar === i)) cifras.push(el('text', { x: x + an / 2, y: a - 5, 'text-anchor': 'middle', class: 'gr-cifra' }, F().util(v)));
         const ver = () => { caja.innerHTML = `<b>${F().rico(c)}</b><span><i class="c${(s.colores && s.colores[i]) || s.color || 1}"></i><em>${F().rico(s.nombre)}: ${F().rico(F().util(v))} ${F().rico(S.ejeY.un || '')}</em></span>`; caja.hidden = false; caja.style.left = Math.max(0, Math.min(W - caja.offsetWidth, cx - caja.offsetWidth / 2)) + 'px'; caja.style.top = Math.max(0, svg.offsetTop + a - caja.offsetHeight - 8) + 'px'; };
         g.addEventListener('pointerenter', ver); g.addEventListener('focus', ver); g.addEventListener('pointerleave', () => { caja.hidden = true; }); g.addEventListener('blur', () => { caja.hidden = true; });
       });

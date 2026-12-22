@@ -1,6 +1,6 @@
 # Laboratorio de química general y del agua
 
-Simulador web interactivo en 3D para el curso Química General Aplicada del programa de Ingeniería del Agua y Desarrollo Sostenible (Institución Universitaria de Santa Marta). Cada módulo tiene controles, escena 3D, resultados, revisión frente a criterios o normas, ecuaciones con los números sustituidos, gráficas y retos con corrección.
+Simulador web interactivo en 3D para Química General Aplicada. Cada módulo tiene controles, escena 3D, resultados, revisión frente a criterios o normas, ecuaciones con los números sustituidos, gráficas y retos con corrección.
 
 **Abrir el simulador:** https://apandrespenaloza.github.io/simulador_quimica_ing_agua/
 
@@ -29,6 +29,15 @@ Simulador web interactivo en 3D para el curso Química General Aplicada del prog
 | Agua | Adsorción en carbón activado | Cada gramo de carbón retiene menos a medida que el agua queda más limpia: el último miligramo es el más caro. |
 | U1 | El átomo hidrogenoide: orbitales, nodos y espectro | La ecuación de Schrödinger para un electrón y un núcleo da funciones de onda ψ<sub>nlm</sub>: su cuadrado es la densidad de probabilidad y sus números cuánticos fijan la energía, la forma y los nodos. |
 | U1 | Propiedades periódicas y carga nuclear efectiva | Las tendencias de la tabla periódica salen de dos números: la carga nuclear efectiva Z<sub>ef</sub> que siente el electrón de valencia y el número cuántico principal de su capa. |
+| U1 | Gases: ecuación de estado, van der Waals y teoría cinética | El gas ideal supone moléculas puntuales que no se atraen; van der Waals corrige el volumen propio (b) y las atracciones (a), y el factor de compresibilidad Z mide cuánto se aparta el gas real. |
+| U1 | Termoquímica: calorimetría, ley de Hess y energía libre | La entalpía es una función de estado: el calor de una reacción a presión constante se suma desde las entalpías de formación por cualquier camino, y junto con la entropía decide si la reacción es espontánea. |
+| U3 | Reacciones redox por el método del ion-electrón | Una reacción redox se separa en dos semirreacciones: en cada una se igualan los átomos, luego el oxígeno con agua, el hidrógeno con H⁺ y la carga con electrones; al final los electrones perdidos y ganados tienen que ser los mismos. |
+| U3 | Celdas electroquímicas: Nernst, energía libre y electrólisis | En una pila la oxidación y la reducción ocurren en recipientes separados y los electrones viajan por un cable: el voltaje mide cuánto quiere ocurrir la reacción, y con una fuente externa se puede forzar al revés (electrólisis). |
+| U4 | Fórmula empírica y molecular a partir del análisis | La composición en masa da la proporción de moles entre los elementos (fórmula empírica); la masa molar dice cuántas veces cabe esa unidad en la molécula (fórmula molecular). |
+| U5 | Propiedades coligativas: presión de vapor, ebullición, congelación y ósmosis | Las propiedades coligativas dependen del número de partículas de soluto, no de su identidad: todas salen de que el soluto baja el potencial químico del disolvente. |
+| U6 | Cinética: leyes de velocidad, vida media y Arrhenius | La velocidad de una reacción depende de las concentraciones según su orden y de la temperatura según la energía de activación; la termodinámica dice si ocurre, la cinética dice cuándo. |
+| U6 | Equilibrio de solubilidad: Kps, ion común y precipitación | Un sólido iónico poco soluble se disuelve hasta que el producto de las actividades de sus iones iguala al Kps; cualquier ion que ya esté en la disolución desplaza ese equilibrio. |
+| U6 | Disoluciones amortiguadoras y capacidad amortiguadora | Un par ácido-base conjugado en concentraciones parecidas resiste los cambios de pH: el ácido gasta la base que llega y la base gasta el ácido. Resiste más cuanto más concentrado está y cuanto más cerca está el pH del pKa. |
 <!-- fin tabla -->
 
 ## Usarlo

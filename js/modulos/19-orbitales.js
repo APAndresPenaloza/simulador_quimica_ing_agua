@@ -54,7 +54,7 @@
       const nb = Math.min(p.ni, p.nf), lin = []; for (let ni = nb + 1; ni <= nb + 8; ni++) lin.push([ni, Q.transicion(ni, nb, r.Z, r.M).lambda]);
       return [
         { titulo: r.nodos.length ? `La probabilidad radial se anula en ${r.nodos.length === 1 ? 'el nodo' : `los ${r.nodos.length} nodos`} y tiene ${r.n - r.l} máximos` : `La probabilidad radial tiene un solo máximo, en ${num(r.pico * k, 0)} pm`, ejeX: { et: 'Distancia al núcleo r', un: 'pm', min: 0, max: Math.min(r.dist[r.dist.length - 1][0] * k, r.r90 * k * 1.6) }, ejeY: { et: 'Densidad radial', un: '1/pm', min: 0 }, series: se, refs: [...r.nodos.map((x, i) => ({ x: x * k, et: 'nodo', fila: i })), { x: r.rm * k, et: '⟨r⟩', fila: 2 }] },
-        { titulo: `Las líneas de la serie de ${r.serie.split(' ')[0]} se juntan hacia el límite de ${num(Q.transicion(99999, nb, r.Z, r.M).lambda, 1)} nm`, ejeX: { et: 'Nivel inicial de la emisión', min: nb + 1, max: nb + 8, paso: 1 }, ejeY: { et: 'Longitud de onda', un: 'nm', min: 0 }, series: [{ nombre: 'Línea de emisión', color: 4, puntos: lin }], refs: [{ y: Q.transicion(99999, nb, r.Z, r.M).lambda, et: 'límite de la serie', izq: 1 }], puntos: p.nf < p.ni ? [{ x: p.ni, y: r.lamb, et: `${num(r.lamb, 1)} nm` }] : [] },
+        { titulo: `Las líneas de la serie de ${r.serie.split(' ')[0]} se juntan hacia el límite de ${num(Q.transicion(99999, nb, r.Z, r.M).lambda, 1)} nm`, ejeX: { et: 'Nivel inicial de la emisión', min: nb + 1, max: nb + 8, paso: 1 }, ejeY: { et: 'Longitud de onda', un: 'nm', min: Math.floor((Q.transicion(99999, nb, r.Z, r.M).lambda * 0.8) / 50) * 50 }, series: [{ nombre: 'Línea de emisión', color: 4, puntos: lin }], refs: [{ y: Q.transicion(99999, nb, r.Z, r.M).lambda, et: 'límite de la serie', izq: 1 }], puntos: p.nf < p.ni ? [{ x: p.ni, y: r.lamb, et: `${num(r.lamb, 1)} nm` }] : [] },
       ];
     },
     niveles: 3,
@@ -74,8 +74,8 @@
     preguntas: ['¿Por qué el pico de r²R² del 1s está en a₀ si |ψ|² es máximo en el núcleo?', 'Compara el 2s con el 2p: ¿cuál penetra más cerca del núcleo y qué consecuencia tiene eso en un átomo con varios electrones?', 'Si Z se duplica, ¿cómo cambian la energía y el tamaño del orbital? Compruébalo con He⁺.', '¿Por qué las líneas de una serie se amontonan cerca de su límite?'],
     fuentes: ['atkins', 'levine', 'chang', 'nist', 'codata'],
     escena: {
-      cam: { az: 0.6, pol: 1.2, dist: 8.5, y: 0.2 },
-      crear(T3, g) { const o = { T: T3, g, nube: null, k: '' }; o.nucleo = T3.esfera(0.09, '#F2CF3B', { emis: 0.6 }); g.add(o.nucleo); o.et = T3.etiqueta('2p', { alto: 0.42 }); o.et.position.set(0, 2.9, 0); g.add(o.et); return o; },
+      cam: { az: 0.6, pol: 1.2, dist: 10, y: 0.3 },
+      crear(T3, g) { const o = { T: T3, g, nube: null, k: '' }; o.nucleo = T3.esfera(0.09, '#F2CF3B', { emis: 0.6 }); g.add(o.nucleo); o.et = T3.etiqueta('2p', { alto: 0.42 }); o.et.position.set(0, 2.75, 0); g.add(o.et); return o; },
       actualizar(o, r) {
         const k = `${r.n}${r.l}${r.m}${r.Z}`; o.et.texto(F.plano(r.nombre).replace(/^[spdf]/, r.n + '$&').replace('z2', 'z²').replace('x2−y2', 'x²−y²'));
         if (o.k === k) return; o.k = k; if (o.nube) { o.g.remove(o.nube); o.nube.geometry.dispose(); o.nube.material.dispose(); }
