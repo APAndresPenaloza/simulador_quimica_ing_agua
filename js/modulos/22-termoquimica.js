@@ -21,7 +21,7 @@
   const lado = (e, s) => e.filter(([, v]) => v * s > 0).map(([k, v]) => `${Math.abs(v) !== 1 ? Math.abs(v) + ' ' : ''}${Q.formulaHTML(formula(k))}(${estado(k) === 'diamante' ? 's' : estado(k)})`).join(' + ');
   const ecuacion = (e) => `${lado(e, -1)} → ${lado(e, 1)}`;
   QUIM.modulo({
-    id: 'termoquimica', grupo: 'general', unidad: 'U1', orden: 2.6, corto: 'Termoquímica', titulo: 'Termoquímica: calorimetría, ley de Hess y energía libre',
+    id: 'termoquimica', grupo: 'general', unidad: 'U1', comp: 1, orden: 2.6, corto: 'Termoquímica', titulo: 'Termoquímica: calorimetría, ley de Hess y energía libre',
     idea: 'La entalpía es una función de estado: el calor de una reacción a presión constante se suma desde las entalpías de formación por cualquier camino, y junto con la entropía decide si la reacción es espontánea.',
     controles: [
       { id: 'rx', et: 'Reacción', tipo: 'lista', ini: 'ch4', ops: Object.entries(RX).map(([k, v]) => [k, v.n]) },

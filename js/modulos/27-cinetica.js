@@ -3,7 +3,7 @@
   const { motor: Q, formato: F } = QUIM, { num, util } = F;
   const UN = { 0: 'mol/(L·min)', 1: '1/min', 2: 'L/(mol·min)' }, LIN = { 0: '[A]', 1: 'ln [A]', 2: '1/[A]' };
   QUIM.modulo({
-    id: 'cinetica', grupo: 'general', unidad: 'U6', orden: 9.5, corto: 'Cinética química', titulo: 'Cinética: leyes de velocidad, vida media y Arrhenius',
+    id: 'cinetica', grupo: 'general', unidad: 'U6', comp: 1, orden: 9.5, corto: 'Cinética química', titulo: 'Cinética: leyes de velocidad, vida media y Arrhenius',
     idea: 'La velocidad de una reacción depende de las concentraciones según su orden y de la temperatura según la energía de activación; la termodinámica dice si ocurre, la cinética dice cuándo.',
     controles: [
       { id: 'n', et: 'Orden de la reacción respecto a A', tipo: 'lista', ini: 1, ops: [[0, 'Orden cero'], [1, 'Primer orden'], [2, 'Segundo orden']] },

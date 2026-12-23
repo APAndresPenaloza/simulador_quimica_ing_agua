@@ -1,7 +1,7 @@
 // node --test pruebas/motor.test.js   ·   Comprueba el motor contra valores de referencia y recorre los módulos con valores al azar.
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path');
 const js = path.join(__dirname, '..', 'js');
-['datos', 'formato', 'quimica', 'fisicoquimica', 'agua', 'verificacion', 'app'].forEach((f) => require(path.join(js, f + '.js')));
+['datos', 'formato', 'quimica', 'fisicoquimica', 'agua', 'verificacion', 'simulacro', 'app'].forEach((f) => require(path.join(js, f + '.js')));
 fs.readdirSync(path.join(js, 'modulos')).filter((f) => f.endsWith('.js')).sort().forEach((f) => require(path.join(js, 'modulos', f)));
 const { QUIM } = globalThis, Q = QUIM.motor, F = QUIM.formato;
 QUIM.mezcla = QUIM.mezcla || ((a) => a);
@@ -37,3 +37,12 @@ for (const m of QUIM.MODULOS) test(`módulo ${m.id}: fundamento y fuentes`, () =
 });
 test('se entienden las formas de escribir un número', () => { for (const [t, v] of [['0,25', 0.25], ['0.25', 0.25], ['1.234,5', 1234.5], ['1,234.5', 1234.5], ['1,5e-4', 1.5e-4], ['1,5×10^-4', 1.5e-4], ['1,5 × 10⁻⁴', 1.5e-4], ['−3', -3], ['12.500.000', 12500000], ['1.200', 1200]]) assert.equal(F.leer(t), v, t); assert.equal(F.leer('1.200', { min: 0, max: 5 }), 1.2); assert.equal(F.leer('1.000', { min: 50, max: 2000 }), 1000); assert.ok(Number.isNaN(F.leer('hola')) && Number.isNaN(F.leer(''))); });
 test('balanceo: átomos y cargas iguales a los dos lados', () => { for (const x of QUIM.datos.REACCIONES) { const b = Q.balancear(x.e); b.matriz.forEach((f, i) => assert.equal(f.reduce((a, v, j) => a + v * b.coef[j], 0), 0, `${x.id}: ${b.filas[i]}`)); } });
+
+test('simulacro: cada seguimiento toma sus unidades, arma, califica y no repite', () => {
+  const S = QUIM.simulacro, esperado = { s1: ['U1', 'U2'], s2: ['U3', 'U4'], s3: ['U5', 'U6'] };
+  for (const m of QUIM.MODULOS) { const g = S.seg(m); if (esperado[g]) assert.ok(esperado[g].includes(m.unidad) && !m.comp && m.grupo === 'general', `${m.id} en ${g}`); }
+  for (const s of ['s1', 's2', 's3', 'todo', 'agua', 'comp']) for (const v of ['mix', '1', '2', '3']) for (const n of [5, 10, 15]) for (let i = 0; i < 6; i++) {
+    const l = S.armar(s, n, z, v); assert.equal(l.length, n, `${s} ${v} ${n}`); assert.equal(new Set(l.map((x) => x.q)).size, n, s);
+    for (const x of l) { assert.ok(S.vale(x, F.util(x.r, 4)), x.q); assert.ok(!S.vale(x, ''), x.q); if (s === 'todo') assert.ok(/^s\d$/.test(S.seg(x.m)), x.m.id); }
+  }
+});

@@ -5,7 +5,7 @@
   const ops = Object.entries(D.GASES).map(([k, v]) => [k, `${F.plano(Q.formulaHTML(v.f)).replace(/<[^>]+>/g, '')}, ${v.nombre}`]);
   const T = (f) => Q.formulaTexto(f);
   QUIM.modulo({
-    id: 'gases', grupo: 'general', unidad: 'U1', orden: 2.3, corto: 'Gases ideales y reales', titulo: 'Gases: ecuación de estado, van der Waals y teoría cinética',
+    id: 'gases', grupo: 'general', unidad: 'U1', comp: 1, orden: 2.3, corto: 'Gases ideales y reales', titulo: 'Gases: ecuación de estado, van der Waals y teoría cinética',
     idea: 'El gas ideal supone moléculas puntuales que no se atraen; van der Waals corrige el volumen propio (b) y las atracciones (a), y el factor de compresibilidad Z mide cuánto se aparta el gas real.',
     controles: [
       { id: 'gas', et: 'Gas', tipo: 'lista', ini: 'CO2', ops },

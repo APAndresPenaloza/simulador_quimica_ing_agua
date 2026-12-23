@@ -142,3 +142,12 @@ footer { padding: 18px 16px 34px; color: var(--tinta2); font-size: .9rem; border
 @media print {
   body > *:not(#informe) { display: none !important; } #informe { display: grid; gap: 12px; font-size: 11pt; } #informe img { width: 100%; max-height: 8cm; object-fit: contain; background: #0b3442; -webkit-print-color-adjust: exact; print-color-adjust: exact; } #informe figure, #informe .ec, #informe dl div, #informe .tema { break-inside: avoid; } #informe .cuerpo { columns: 1; } :root { color-scheme: light; } #informe table { width: 100%; }
 }
+
+/* Simulacro */
+#simulacro { padding: 28px 16px 48px; max-width: 860px; display: grid; gap: 22px; } #simulacro h1 { font-size: 2rem; line-height: 1.1; } #simulacro > p { max-width: 66ch; color: var(--tinta2); }
+.sm-op { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } .sm-op label { display: grid; gap: 6px; font-weight: 600; } .sm-op select { height: 46px; border-radius: 6px; border: 1px solid var(--linea); background: var(--fondo); padding: 0 10px; font-weight: 400; }
+.sm-barra { position: sticky; top: 0; z-index: 5; background: var(--fondo); border-bottom: 1px solid var(--linea); padding: 10px 0; display: flex; justify-content: space-between; gap: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sm-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; } .sm-l > li { display: grid; gap: 10px; padding-bottom: 22px; border-bottom: 1px solid var(--linea); } .sm-l small { color: var(--tinta2); font-size: .9rem; } .sm-l .resp { margin: 0; }
+.sm-nota { font-size: 3.4rem; font-weight: 700; line-height: 1; } .sm-un { display: grid; gap: 10px; } .sm-un div { display: grid; grid-template-columns: minmax(0, 13rem) 1fr auto; gap: 12px; align-items: center; } .sm-un i { height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--pri) var(--k), var(--linea) var(--k)); }
+@media (min-width: 900px) { #simulacro { padding: 36px 24px 56px; } }
+@media (max-width: 520px) { .sm-un div { grid-template-columns: minmax(0, 1fr) auto; } .sm-un i { grid-column: 1 / -1; grid-row: 2; } }

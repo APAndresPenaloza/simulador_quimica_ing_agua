@@ -2,7 +2,7 @@
 (function () {
   const { motor: Q, datos: D, formato: F } = QUIM, { num, util } = F, T = (f) => Q.formulaTexto(f);
   QUIM.modulo({
-    id: 'coligativas', grupo: 'general', unidad: 'U5', orden: 7.5, corto: 'Propiedades coligativas', titulo: 'Propiedades coligativas: presión de vapor, ebullición, congelación y ósmosis',
+    id: 'coligativas', grupo: 'general', unidad: 'U5', comp: 1, orden: 7.5, corto: 'Propiedades coligativas', titulo: 'Propiedades coligativas: presión de vapor, ebullición, congelación y ósmosis',
     idea: 'Las propiedades coligativas dependen del número de partículas de soluto, no de su identidad: todas salen de que el soluto baja el potencial químico del disolvente.',
     controles: [
       { id: 'sv', et: 'Disolvente', tipo: 'lista', ini: 'agua', ops: Object.entries(D.SOLVENTES).map(([k, v]) => [k, `${v.nombre} (Kf ${num(v.Kf, 2)}, Kb ${num(v.Kb, 2)} °C·kg/mol)`]) },

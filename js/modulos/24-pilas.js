@@ -5,7 +5,7 @@
   const ops = Object.entries(E).map(([k, v]) => [k, `${F.plano(Q.formulaHTML(v.ion)).replace(/<[^>]+>/g, '')}/${k === 'H2' ? 'H₂ (Pt)' : k}, ${v.nombre} (${num(v.E, 3)} V)`]);
   const ion = (k) => Q.formulaTexto(E[k].ion), sim = (k) => (k === 'H2' ? 'Pt | H₂' : k);
   QUIM.modulo({
-    id: 'pilas', grupo: 'general', unidad: 'U3', orden: 5.6, corto: 'Pilas y electrólisis', titulo: 'Celdas electroquímicas: Nernst, energía libre y electrólisis',
+    id: 'pilas', grupo: 'general', unidad: 'U3', comp: 1, orden: 5.6, corto: 'Pilas y electrólisis', titulo: 'Celdas electroquímicas: Nernst, energía libre y electrólisis',
     idea: 'En una pila la oxidación y la reducción ocurren en recipientes separados y los electrones viajan por un cable: el voltaje mide cuánto quiere ocurrir la reacción, y con una fuente externa se puede forzar al revés (electrólisis).',
     controles: [
       { id: 'a', et: 'Electrodo 1', tipo: 'lista', ini: 'Zn', ops }, { id: 'ca', et: 'Concentración del ion del electrodo 1', un: 'mol/L', min: 1e-6, max: 2, log: true, ini: 1 },

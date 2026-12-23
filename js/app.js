@@ -7,7 +7,8 @@
   QUIM.modulo = (m) => { QUIM.MODULOS = QUIM.MODULOS.filter((x) => x.id !== m.id).concat([m]); (m.casos || []).forEach((c) => QUIM.CASOS.push({ grupo: 'modulo', ...c })); };
   if (typeof document === 'undefined') return; // en node solo se registran los módulos
   const $ = (id) => document.getElementById(id), CLAVE = 'quim-lab-1' + location.pathname.replace(/index\.html$/, ''); // aparte por página: dos laboratorios en el mismo sitio no se mezclan
-  const GRUPOS = [['general', 'Química general'], ['agua', 'Química del agua']];
+  const GRUPOS = [['s1', 'Seguimiento 1'], ['s2', 'Seguimiento 2'], ['s3', 'Seguimiento 3'], ['agua', 'Química del agua'], ['comp', 'Complementarios (fuera del programa)']];
+  const seg = (m) => (QUIM.simulacro ? QUIM.simulacro.seg(m) : m.grupo); // la unidad del programa decide el seguimiento
   const embebido = (() => { try { return G.self !== G.top; } catch (e) { return true; } })();
   let M = null, p = {}, r = null, hay3d = false, pend = 0, guardado = {}, spec = [], retoAct = null;
   try { guardado = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { /* sin almacenamiento */ }
@@ -19,10 +20,10 @@
   QUIM.abrir = () => {
     const P = QUIM.PROYECTO || {}; QUIM.MODULOS.sort((a, b) => a.orden - b.orden);
     document.title = P.titulo; $('marca').textContent = $('marca-movil').textContent = P.titulo; $('curso').textContent = [P.curso, P.institucion].filter(Boolean).join(', ');
-    const grupos = GRUPOS.map(([g, t]) => [t, QUIM.MODULOS.filter((m) => m.grupo === g)]).filter((x) => x[1].length);
-    $('lista').innerHTML = grupos.map(([t, ms]) => `<h2>${t}</h2><ul>${ms.map((m) => `<li><a href="#${m.id}" data-id="${m.id}"><span>${m.unidad || ''}</span>${rico(m.corto)}</a></li>`).join('')}</ul>`).join('') + '<ul class="extra"><li><a href="#referencias" data-id="referencias"><span></span>Referencias</a></li><li><a href="#verificacion" data-id="verificacion"><span></span>Verificación</a></li></ul>';
-    $('elegir').innerHTML = grupos.map(([t, ms]) => `<optgroup label="${t}">${ms.map((m) => `<option value="${m.id}">${m.unidad ? m.unidad + '. ' : ''}${esc(F.plano(m.corto))}</option>`).join('')}</optgroup>`).join('') + '<optgroup label="Consulta"><option value="referencias">Referencias bibliográficas</option><option value="verificacion">Verificación del motor</option></optgroup>';
-    $('elegir').onchange = (e) => { location.hash = e.target.value; };
+    const grupos = GRUPOS.map(([g, t]) => [t, QUIM.MODULOS.filter((m) => seg(m) === g)]).filter((x) => x[1].length);
+    $('lista').innerHTML = grupos.map(([t, ms]) => `<h2>${t}</h2><ul>${ms.map((m) => `<li><a href="#${m.id}" data-id="${m.id}"><span>${m.unidad || ''}</span>${rico(m.corto)}</a></li>`).join('')}</ul>`).join('') + '<ul class="extra"><li><a href="#simulacro" data-id="simulacro"><span></span>Simulacro de examen</a></li>' + (P.examen ? `<li><a href="${P.examen}" target="_blank" rel="noopener"><span></span>Examen por seguimientos ↗</a></li>` : '') + '<li><a href="#referencias" data-id="referencias"><span></span>Referencias</a></li><li><a href="#verificacion" data-id="verificacion"><span></span>Verificación</a></li></ul>';
+    $('elegir').innerHTML = grupos.map(([t, ms]) => `<optgroup label="${t}">${ms.map((m) => `<option value="${m.id}">${m.unidad ? m.unidad + '. ' : ''}${esc(F.plano(m.corto))}</option>`).join('')}</optgroup>`).join('') + '<optgroup label="Consulta"><option value="simulacro">Simulacro de examen</option>' + (P.examen ? '<option value="examen">Examen por seguimientos ↗</option>' : '') + '<option value="referencias">Referencias bibliográficas</option><option value="verificacion">Verificación del motor</option></optgroup>';
+    $('elegir').onchange = (e) => { if (e.target.value === 'examen') { G.open(P.examen, '_blank', 'noopener'); marcar(decodeURIComponent(location.hash.slice(1)).split(';')[0]); return; } location.hash = e.target.value; };
     $('saltar').onclick = (e) => { e.preventDefault(); $('ficha').focus(); };
     hay3d = QUIM.tres.iniciar($('escena')); $('sin3d').hidden = hay3d;
     document.querySelectorAll('[data-cam]').forEach((b) => { b.onclick = () => ({ mas: () => QUIM.tres.acercar(0.85), menos: () => QUIM.tres.acercar(1.18), centro: QUIM.tres.centrar }[b.dataset.cam]()); });
@@ -32,13 +33,14 @@
     const [id, ...kv] = decodeURIComponent(location.hash.slice(1)).split(';'), q = kv.length ? Object.fromEntries(kv.map((x) => { const i = x.indexOf('='); return [x.slice(0, i), x.slice(i + 1)]; })) : null;
     if (id === 'verificacion') return verificacion();
     if (id === 'referencias') return referencias();
+    if (id === 'simulacro') return simulacro();
     const m = QUIM.MODULOS.find((x) => x.id === id) || QUIM.MODULOS.find((x) => x.id === (guardado.id || (QUIM.PROYECTO || {}).inicio)) || QUIM.MODULOS[0];
     if (m) mostrar(m, q);
   }
   const marcar = (id) => { document.querySelectorAll('#lista a').forEach((a) => (a.dataset.id === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); $('elegir').value = id; };
   function mostrar(m, q) {
-    const otro = M !== m; M = m; p = limpio(m, q || (guardado.p || {})[m.id]); marcar(m.id); $('verificacion').hidden = true; $('referencias').hidden = true; $('modulo').hidden = false; document.body.classList.toggle('sin-escena', !hay3d || !m.escena);
-    $('unidad').textContent = m.unidad ? `Unidad ${m.unidad.replace('U', '')}` : 'Aplicación al agua'; $('titulo').innerHTML = rico(m.titulo); $('idea').innerHTML = rico(m.idea);
+    const otro = M !== m; M = m; p = limpio(m, q || (guardado.p || {})[m.id]); marcar(m.id); $('verificacion').hidden = true; $('referencias').hidden = true; $('simulacro').hidden = true; $('modulo').hidden = false; document.body.classList.toggle('sin-escena', !hay3d || !m.escena);
+    $('unidad').textContent = m.comp ? 'Tema complementario, fuera del programa' : m.unidad ? `Unidad ${m.unidad.replace('U', '')}` : 'Aplicación al agua'; $('titulo').innerHTML = rico(m.titulo); $('idea').innerHTML = rico(m.idea);
     $('casos').innerHTML = (m.escenarios || []).map(([n], i) => `<button type="button" data-caso="${i}">${rico(n)}</button>`).join('');
     $('ojo').innerHTML = m.ojo ? `<h2>Error común</h2><p>${rico(m.ojo)}</p>` : ''; retoAct = null; $('reto').innerHTML = ''; fundamento(m);
     pintarControles(); calcular(true); if (m.reto) nuevoReto();
@@ -121,7 +123,7 @@
     $('fuentes').innerHTML = f.length ? `<h2>Referencias</h2><ul class="refs">${f.map(cita).join('')}</ul>` : '';
   }
   function referencias() {
-    marcar('referencias'); $('modulo').hidden = true; $('verificacion').hidden = true; const v = $('referencias'); v.hidden = false;
+    marcar('referencias'); $('modulo').hidden = true; $('verificacion').hidden = true; $('simulacro').hidden = true; const v = $('referencias'); v.hidden = false;
     const usa = {}; QUIM.MODULOS.forEach((m) => (m.fuentes || []).forEach((k) => { (usa[k] = usa[k] || []).push(m); }));
     const ks = Object.keys(BIB()).sort((a, b) => F.plano(BIB()[a]).localeCompare(F.plano(BIB()[b]), 'es'));
     v.innerHTML = `<h1>Referencias bibliográficas</h1><p>Textos y bases de datos de donde salen las constantes, los modelos y los valores de comparación del laboratorio, en formato APA 7. Debajo de cada una están los módulos que la usan.</p><ul class="refs">${ks.map((k) => `<li id="ref-${k}">${rico(BIB()[k])}${usa[k] ? `<small>${usa[k].sort((a, b) => a.orden - b.orden).map((m) => `<a href="#${m.id}">${rico(m.corto)}</a>`).join(', ')}</small>` : ''}</li>`).join('')}</ul>`;
@@ -156,8 +158,11 @@
   }
 
   // ---------------------------------------------------------------- Verificación y pie
+  function simulacro() {
+    marcar('simulacro'); $('modulo').hidden = true; $('verificacion').hidden = true; $('referencias').hidden = true; const v = $('simulacro'); v.hidden = false; QUIM.simulacro.abrir(v, azar()); G.scrollTo(0, 0);
+  }
   function verificacion() {
-    marcar('verificacion'); $('modulo').hidden = true; $('referencias').hidden = true; const v = $('verificacion'), R = QUIM.verificar(), ok = R.filter((x) => x.ok).length, T = { general: 'Química general', agua: 'Química del agua', modulo: 'Módulos' }; v.hidden = false;
+    marcar('verificacion'); $('modulo').hidden = true; $('referencias').hidden = true; $('simulacro').hidden = true; const v = $('verificacion'), R = QUIM.verificar(), ok = R.filter((x) => x.ok).length, T = { general: 'Química general', agua: 'Química del agua', modulo: 'Módulos' }; v.hidden = false;
     v.innerHTML = `<h1>${ok === R.length ? `Las ${R.length} comprobaciones coinciden` : `${R.length - ok} de ${R.length} comprobaciones no coinciden`}</h1><p>Cada vez que se abre esta página, el motor repite estos cálculos y los compara con valores que no salen de él: tablas publicadas, cuentas a mano y el programa PHREEQC del Servicio Geológico de Estados Unidos.</p>` + Object.keys(T).map((g) => { const l = R.filter((x) => x.grupo === g); return l.length ? `<h2>${T[g]}</h2><div class="tabla"><table class="verif"><thead><tr><th>Qué se comprueba</th><th>Simulador</th><th>Referencia</th><th>Fuente</th></tr></thead><tbody>${l.map((x) => `<tr class="${x.ok ? 'ok' : 'mal'}"><td>${rico(x.que)}</td><td>${valor(x.v, { cifras: 4 })}</td><td>${valor(x.ref, { cifras: 4 })}${x.tol ? ` <small>± ${rico(util(x.tol))}</small>` : ''}</td><td>${rico(x.fuente)}</td></tr>`).join('')}</tbody></table></div>` : ''; }).join('');
     G.scrollTo(0, 0);
   }
