@@ -204,8 +204,12 @@
   }
   function armarInforme() {
     if (!M || !r) return; const P = QUIM.PROYECTO, img = hay3d && M.escena ? QUIM.tres.capturar() : null, g = [...document.querySelectorAll('#graficas figure')].map((f) => `<figure><figcaption>${f.querySelector('figcaption').innerHTML}</figcaption><div class="gr">${f.querySelector('.gr').innerHTML}</div></figure>`).join('');
-    const cab = `<h1>${rico(M.titulo)}</h1><p>${esc([P.titulo, P.curso, P.institucion, (P.autores || []).join(', '), new Date().toLocaleString('es-CO')].filter(Boolean).join('. '))}${P.enlace ? `. ${esc(P.enlace)}#${M.id}` : ''}</p>`;
-    if (vista === 'lab' && M.practica) { $('informe').innerHTML = cab + $('practica').innerHTML; return; }
+    const cab = `<h1>${rico(M.titulo)}</h1><p>${esc([P.titulo, P.curso, P.institucion, (P.autores || []).join(', '), new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join('. '))}.${P.enlace ? ` ${esc(P.enlace)}#${M.id}` : ''}</p>`;
+    if (vista === 'lab' && M.practica) {
+      // innerHTML copia los valores iniciales de las casillas, no lo que la persona escribió.
+      $('practica').querySelectorAll('input').forEach((i) => i.setAttribute('value', i.value)); $('practica').querySelectorAll('option').forEach((o) => o.toggleAttribute('selected', o.selected));
+      $('informe').innerHTML = `${cab}<p class="firma"><span>Nombre:</span><span>Grupo:</span><span>Fecha:</span></p>${$('practica').innerHTML}`; return;
+    }
     $('informe').innerHTML = `${cab}${img ? `<img src="${img}" alt="Escena 3D">` : ''}<p>${$('viendo').innerHTML}</p><h2>Entradas</h2><table>${M.controles.filter((c) => !c.si || c.si(p)).map((c) => `<tr><td>${rico(c.et)}</td><td>${c.tipo === 'lista' ? esc(c.ops.find((x) => x[0] === p[c.id])[1]) : c.tipo === 'si' ? (p[c.id] ? 'sí' : 'no') : c.tipo === 'texto' ? esc(p[c.id]) : ver(c, p[c.id])} ${rico(c.un || '')}</td></tr>`).join('')}</table>${$('resultados').innerHTML}${$('revision').innerHTML}${$('modelo').innerHTML}${g}${$('teoria').innerHTML.replace(/<ol class="indice">.*?<\/ol>/s, '')}${$('supuestos').innerHTML}${$('fuentes').innerHTML}`;
   }
   function pie(P) {

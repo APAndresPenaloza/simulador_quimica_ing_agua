@@ -47,13 +47,16 @@ test('balanceo: átomos y cargas iguales a los dos lados', () => { for (const x 
 test('simulacro: cada seguimiento toma sus unidades, arma, califica y no repite', () => {
   const S = QUIM.simulacro, esperado = { s1: ['U1', 'U2'], s2: ['U3', 'U4'], s3: ['U5', 'U6'] };
   for (const m of QUIM.MODULOS) { const g = S.seg(m); if (esperado[g]) assert.ok(esperado[g].includes(m.unidad) && !m.comp && m.grupo === 'general', `${m.id} en ${g}`); }
-  for (const s of ['s1', 's2', 's3', 'todo', 'agua', 'comp']) for (const v of ['mix', '1', '2', '3']) for (const t of ['num', 'mix', 'teo']) for (const n of [5, 10, 20]) for (let i = 0; i < 4; i++) {
-    const l = S.armar(s, n, z, v, t); assert.equal(l.length, n, `${s} ${v} ${t} ${n}`); assert.equal(new Set(l.map((x) => x.q)).size, n, s);
+  // Un laboratorio de pocos temas no siempre alcanza para 20 preguntas: se exige el número completo desde cuatro módulos.
+  assert.ok(S.opciones().length, 'ningún seguimiento tiene módulos');
+  for (const [s] of S.opciones()) for (const v of ['mix', '1', '2', '3']) for (const t of ['num', 'mix', 'teo']) for (const n of [5, 10, 20]) for (let i = 0; i < 4; i++) {
+    const ms = S.modulos(s), k = ms.filter((m) => (t === 'teo' ? m.quiz : m.reto)).length; if (!k) continue;
+    const l = S.armar(s, n, z, v, t); if (k >= 4) assert.equal(l.length, n, `${s} ${v} ${t} ${n}`); else assert.ok(l.length > 0 && l.length <= n, `${s} ${v} ${t} ${n}: ${l.length}`); assert.equal(new Set(l.map((x) => x.q)).size, l.length, s);
     for (const x of l) { assert.ok(S.vale(x, x.teo ? String(x.ops.findIndex((o) => o[1])) : F.util(x.r, 4)), x.q); assert.ok(!S.vale(x, ''), x.q); if (s === 'todo') assert.ok(/^s\d$/.test(S.seg(x.m)), x.m.id); }
   }
 });
 
-test('simulacro: el mismo código da el mismo examen', () => { const S = QUIM.simulacro, q = (c) => S.armar('s2', 10, QUIM.azar(c), 'mix', 'mix').map((x) => x.q).join('|'); assert.equal(q(2026), q(2026)); assert.notEqual(q(2026), q(2027)); });
+test('simulacro: el mismo código da el mismo examen', () => { const S = QUIM.simulacro, s = S.opciones()[0][0], q = (c) => S.armar(s, 10, QUIM.azar(c), 'mix', 'mix').map((x) => x.q).join('|'); assert.ok(q(2026)); assert.equal(q(2026), q(2026)); assert.notEqual(q(2026), q(2027)); });
 
 test('calculadoras y tablas de datos: valores finitos y texto limpio', () => {
   const P = QUIM.paginas, mal = /\bNaN\b|undefined|null|\[object|Infinity|∞/;

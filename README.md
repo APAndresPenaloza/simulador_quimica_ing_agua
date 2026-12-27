@@ -1,6 +1,6 @@
 # Laboratorio de química general y del agua
 
-Laboratorio virtual en 3D de química general y química del agua para el curso Química General Aplicada (41090210), Institución Universitaria de Santa Marta (USM). Tiene 52 módulos: 27 del programa de química general, 20 de química del agua y 5 complementarios.
+Laboratorio virtual en 3D de química general y química del agua para el curso Química General Aplicada (41090210), Institución Universitaria de Santa Marta (USM). Tiene 55 módulos: 29 del programa de química general, 21 de química del agua y 5 complementarios.
 
 **Abrir el simulador:** https://apandrespenaloza.github.io/simulador_quimica_ing_agua/
 
@@ -9,7 +9,7 @@ Laboratorio virtual en 3D de química general y química del agua para el curso 
 - **Simular:** controles con unidades, casos de ejemplo, escena 3D, resultados, revisión frente a criterios técnicos o a la norma, ecuaciones con los números sustituidos y gráficas con cursor.
 - **Teoría:** fundamento con ecuaciones, supuestos del modelo y fuentes en APA 7.
 - **Practicar:** un problema resuelto paso a paso, retos con números al azar en tres niveles, preguntas de teoría con explicación y preguntas de análisis con respuesta.
-- **Laboratorio:** en 25 módulos, una guía con materiales, seguridad, procedimiento, tabla de datos y una hoja que calcula con tus medidas.
+- **Laboratorio:** en 28 módulos, una guía con materiales, seguridad, procedimiento, tabla de datos y una hoja que calcula con tus medidas.
 
 ## Herramientas
 
@@ -44,8 +44,10 @@ Cada seguimiento evalúa dos unidades: el 1, las unidades 1 y 2; el 2, las unida
 | 2 | 3 | Reacciones redox por el método del ion-electrón | Una reacción redox se separa en dos semirreacciones: en cada una se igualan los átomos, luego el oxígeno con agua, el hidrógeno con H⁺ y la carga con electrones; al final los electrones perdidos y ganados tienen que ser los mismos. |
 | 2 | 4 | El mol y la masa molar | El mol es una cuenta, como la docena, pero de 6,022·10²³ partículas. La masa molar dice cuánto pesa esa cuenta para cada sustancia, y así una balanza sirve para contar moléculas. |
 | 2 | 4 | Reactivo límite y rendimiento | Los coeficientes de la ecuación balanceada son proporciones en moles. El reactivo limitante es el que permite el menor avance de reacción ξ = n/\|ν\|; ese avance fija el producto teórico, y el rendimiento real casi siempre es menor por equilibrio incompleto, reacciones secundarias o pérdidas. |
+| 2 | 4 | Volumetría: contar moles con un volumen | En una titulación, el volumen de un reactivo de concentración conocida cuenta los moles de otra sustancia. La ecuación balanceada da la razón entre los dos: con ella se miden los cloruros, la dureza, el oxígeno, el cloro y el hierro de un agua. |
 | 2 | 4 | Fórmula empírica y molecular a partir del análisis | La composición en masa da la proporción de moles entre los elementos (fórmula empírica); la masa molar dice cuántas veces cabe esa unidad en la molécula (fórmula molecular). |
 | 3 | 5 | Preparar y diluir soluciones | Una concentración dice cuánto soluto hay por cantidad de solución o de disolvente. Molaridad, molalidad, normalidad, fracción molar, porcentaje y mg/L se convierten entre sí con la masa molar, la densidad y el número de equivalentes; al diluir o mezclar se conserva la cantidad de soluto. |
+| 3 | 5 | Curvas de solubilidad y cristalización | A cada temperatura el agua admite una cantidad máxima de sal. Si se enfría o se evapora por encima de ese máximo, el exceso sale como cristales. Como cada sal tiene su propia curva, el mismo proceso sirve para separarlas y purificarlas. |
 | 3 | 5 | Preparación de disoluciones y patrones | Una concentración es tan buena como la pesada y el volumen con que se hizo. Se pesa un sólido puro o se mide un volumen de reactivo concentrado, y se completa en un balón aforado: el error de cada paso se puede calcular antes de empezar. |
 | 3 | 6 | Teorías ácido-base y fuerza de los ácidos | Fuerte no es lo mismo que concentrado. La fuerza de un ácido dice qué fracción de sus moléculas cede el protón y depende de su Ka; la concentración dice cuántas moléculas hay. El pH sale de las dos. |
 | 3 | 6 | pH y titulación | El pH sale de resolver juntos los equilibrios ácido-base, el balance de masa y el balance de carga. En una titulación el pH cambia poco donde hay amortiguación y salta cerca del punto de equivalencia, donde los moles de titulante igualan a los del analito; el indicador debe virar dentro de ese salto. |
@@ -67,6 +69,7 @@ Cada seguimiento evalúa dos unidades: el 1, las unidades 1 y 2; el 2, las unida
 | Nitrógeno en el agua: amoníaco, nitrificación y nitratos | El nitrógeno pasa por varios estados de oxidación en el agua: el amonio (−3) se nitrifica a nitrito y nitrato (+5) consumiendo oxígeno y alcalinidad, y la fracción tóxica de amoníaco libre depende del pH y la temperatura. |
 | DQO: cuánto oxígeno pide la materia orgánica | La DQO mide en dos horas el oxígeno que haría falta para oxidar toda la materia orgánica con dicromato. Comparada con la DBO, que miden las bacterias en cinco días, dice si un agua residual se puede tratar por vía biológica. |
 | Oxígeno disuelto y DBO en un río | El oxígeno disuelto depende de la temperatura, la presión y la salinidad (ley de Henry). En un río que recibe materia orgánica compiten la desoxigenación por la DBO y la reaireación: el déficit crece, llega a un máximo en el tiempo crítico y luego se recupera, como describe el modelo de Streeter-Phelps. |
+| Una laguna en 24 horas: algas, oxígeno y pH | De día las algas producen oxígeno y sacan CO₂, y el pH sube. De noche todo respira: el oxígeno baja y el pH también. Una laguna con muchas algas puede estar sobresaturada a las tres de la tarde y sin oxígeno antes del amanecer. |
 | Gases disueltos y aireación: ley de Henry y transferencia de masa | Un gas se disuelve hasta que su concentración en el agua es proporcional a su presión parcial (ley de Henry); la aireación acerca el agua a ese equilibrio a una velocidad KLa·(Cs − C), que agrega oxígeno y quita CO₂ y H₂S. |
 | Hierro y manganeso | En los acuíferos sin oxígeno el hierro y el manganeso están disueltos como Fe²⁺ y Mn²⁺. Para retirarlos se oxidan a Fe(OH)₃ y MnO₂, que se filtran; la dosis sale de la estequiometría redox, y la velocidad de oxidación con aire depende mucho del pH: la vida media del Fe²⁺ se divide por cien por cada unidad de pH que sube. |
 | Diagrama Eh–pH (Pourbaix) del hierro | El potencial redox y el pH juntos deciden en qué forma está el hierro: disuelto como Fe²⁺ en un pozo sin oxígeno, precipitado como Fe(OH)₃ cuando se oxida, o metálico solo a potenciales que el agua no soporta. |
