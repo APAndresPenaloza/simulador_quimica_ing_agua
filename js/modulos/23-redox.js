@@ -6,7 +6,8 @@
   const principal = (f) => { const a = Q.analizar(f), e = Object.keys(a.el).find((k) => k !== 'O' && k !== 'H') || (a.el.O ? 'O' : 'H'), o = Q.oxidacion(f); return { e, n: o ? o[e] : null }; };
   const sig = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n), Number.isInteger(n) ? 0 : 2);
   QUIM.modulo({
-    id: 'redox', grupo: 'general', unidad: 'U3', orden: 5.3, corto: 'Redox: ion-electrón', titulo: 'Reacciones redox por el método del ion-electrón',
+    id: 'redox', sim: 'e⁻', grupo: 'general', unidad: 'U3', orden: 5.3, corto: 'Redox: ion-electrón', titulo: 'Reacciones redox por el método del ion-electrón',
+    claves: 'oxidación reducción agente oxidante reductor semirreacción medio ácido básico estado de oxidación permanganometría dicromato titulación',
     idea: 'Una reacción redox se separa en dos semirreacciones: en cada una se igualan los átomos, luego el oxígeno con agua, el hidrógeno con H⁺ y la carga con electrones; al final los electrones perdidos y ganados tienen que ser los mismos.',
     controles: [
       { id: 'ox', et: 'Par que se reduce (contiene al oxidante)', tipo: 'lista', ini: 'mno4', ops: P.map((x) => [x.id, x.n]) },
@@ -64,13 +65,38 @@
       { t: 'Redox en el tratamiento de agua', p: ['El permanganato oxida el Fe²⁺ y el Mn²⁺ del agua de pozo a óxidos insolubles que se filtran; el cloro y el hipoclorito desinfectan, oxidan el amonio (punto de quiebre) y destruyen el cianuro de efluentes mineros; las bacterias nitrificantes obtienen su energía oxidando NH₄⁺ a NO₃⁻ con O₂. En el laboratorio, la permanganometría y la yodometría miden concentraciones de oxidantes y reductores, por ejemplo el cloro residual y la DQO.'] },
     ],
     supuestos: ['Los coeficientes se obtienen con el método del ion-electrón y se comprueban contando átomos y carga; coinciden con el balanceo algebraico del módulo de reacciones.', 'Los potenciales son estándar (actividad 1, 25 °C, CRC Handbook). En medio básico se corrigen a pH 14 con la ecuación de Nernst.', 'Que una reacción sea espontánea no dice nada de su velocidad: el MnO₄⁻ con el oxalato necesita calentar y el propio Mn²⁺ la cataliza.', 'La titulación supone que la reacción es completa y que el punto final coincide con el de equivalencia.'],
-    preguntas: ['¿Por qué en la permanganometría no hace falta indicador?', 'Balancea a mano MnO₄⁻ + H₂O₂ en medio ácido y compara: ¿quién es el reductor y qué gas sale?', 'Un pozo tiene Mn²⁺. ¿Qué ventaja tiene oxidarlo con permanganato frente a hacerlo con aire? Usa los potenciales.', 'En la nitrificación, ¿cuántos electrones cede cada nitrógeno y de dónde sale la acidez que se produce?'],
+    preguntas: [
+      ['¿Por qué en la permanganometría no hace falta indicador?', 'El MnO₄⁻ es violeta intenso y el Mn²⁺, casi incoloro. Mientras quede reductor cada gota se decolora; la primera de exceso tiñe todo de rosado, y ese es el punto final.'],
+      ['Balancea a mano MnO₄⁻ + H₂O₂ en medio ácido y compara: ¿quién es el reductor y qué gas sale?', '2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → 2 Mn²⁺ + 5 O₂ + 8 H₂O. El reductor es el H₂O₂: su oxígeno pasa de −1 a 0 y sale como O₂. Frente al Fe²⁺ hace lo contrario y actúa como oxidante.'],
+      ['Un pozo tiene Mn²⁺. ¿Qué ventaja tiene oxidarlo con permanganato frente a hacerlo con aire? Usa los potenciales.', 'En medio ácido el O₂ (1,23 V) apenas iguala al par MnO₂/Mn²⁺ (1,22 V); el MnO₄⁻/MnO₂ (1,68 V) lo supera de sobra. A pH 7 el aire ya puede, pero tarda días; el permanganato lo hace en minutos.'],
+      ['En la nitrificación, ¿cuántos electrones cede cada nitrógeno y de dónde sale la acidez que se produce?', 'Ocho: pasa de −3 en el NH₄⁺ a +5 en el NO₃⁻. NH₄⁺ + 2 O₂ → NO₃⁻ + 2 H⁺ + H₂O. Los dos H⁺ salen del propio amonio y gastan 7,14 mg de CaCO₃ por mg de N.'],
+    ],
+    quiz: [
+      ['En MnO₄⁻ → Mn²⁺ cada manganeso gana', ['5 electrones', '2 electrones', '7 electrones', '3 electrones'], 'Pasa de +7 a +2. En medio neutro solo llega a MnO₂ y gana 3.'],
+      ['El agente oxidante es la especie que', ['se reduce', 'se oxida', 'cede electrones', 'aumenta su estado de oxidación'], 'Oxida a la otra quitándole electrones, y por eso él se reduce.'],
+      ['En medio ácido, los oxígenos que faltan se igualan con', ['H₂O', 'O₂', 'OH⁻', 'H₂O₂'], 'Primero el oxígeno con agua, después el hidrógeno con H⁺ y al final la carga con electrones.'],
+      ['En Cl₂ + 2 OH⁻ → Cl⁻ + ClO⁻ + H₂O el cloro', ['se oxida y se reduce a la vez', 'solo se oxida', 'solo se reduce', 'no cambia de estado de oxidación'], 'Es una dismutación: de 0 pasa a −1 y a +1. Así se fabrica el blanqueador.'],
+      ['¿Cuántos moles de Fe²⁺ oxida un mol de Cr₂O₇²⁻ en medio ácido?', ['6', '3', '2', '1'], 'Son dos cromos que pasan de +6 a +3: 6 electrones. Es la base del análisis de DQO.'],
+    ],
+    resuelto: () => { const n = 18.4 * 0.02, f = 5 * n, c = f / 25; return { q: 'Al titular 25,00 mL de una solución de Fe²⁺ en medio ácido se gastan 18,40 mL de KMnO₄ 0,0200 mol/L. Balancea la reacción y halla la concentración de hierro.', pasos: [
+      ['Semirreacción de reducción', '', 'MnO₄⁻ + 8 H⁺ + 5 e⁻ → Mn²⁺ + 4 H₂O'], ['Semirreacción de oxidación', 'Se multiplica por 5 para igualar los electrones.', 'Fe²⁺ → Fe³⁺ + e⁻'], ['Sumar', '', 'MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O'], ['Milimoles de permanganato', '', `18,40 × 0,0200 = ${num(n, 4)} mmol`], ['Milimoles de hierro', '', `5 × ${num(n, 4)} = ${num(f, 3)} mmol`], ['Concentración', '', `${num(f, 3)} ÷ 25,00 = ${num(c, 4)} mol/L`],
+    ], r: `${num(c, 4)} mol/L, es decir, ${num(c * 55.845, 2)} g/L de Fe²⁺.` }; },
+    practica: {
+      titulo: 'Hierro en una tableta por permanganometría', objetivo: 'Determinar los miligramos de hierro de una tableta de sulfato ferroso y compararlos con lo que dice la etiqueta.',
+      materiales: ['Tableta de sulfato ferroso', 'KMnO₄ 0,00500 mol/L normalizado', 'H₂SO₄ 1 mol/L, 50 mL', 'Balón aforado de 100 mL, pipeta de 25 mL y bureta', 'Mortero, embudo y papel de filtro'],
+      seguridad: ['El KMnO₄ mancha la piel y es oxidante; el H₂SO₄ quema: gafas y guantes.', 'No calientes la muestra: el Fe²⁺ se oxida con el aire.', 'Recoge los residuos con manganeso aparte.'],
+      pasos: ['Pesa y muele la tableta.', 'Disuelve el polvo en 50 mL de H₂SO₄ 1 mol/L, filtra al balón y completa a 100 mL.', 'Pasa 25,00 mL a un erlenmeyer y agrega 10 mL de H₂SO₄.', 'Titula con el KMnO₄ hasta un rosado que dure 30 segundos.', 'Haz un blanco con agua y ácido, y resta su volumen.', 'Repite hasta que dos volúmenes difieran menos de 0,1 mL.'],
+      registro: { cols: ['Ensayo', 'Lectura inicial (mL)', 'Lectura final (mL)', 'Volumen gastado (mL)'], filas: [['Blanco'], ['1'], ['2'], ['3']] },
+      calculo: { campos: [['V', 'KMnO₄ gastado, sin el blanco', 'mL', 10.7], ['C', 'Concentración del KMnO₄', 'mol/L', 0.005], ['a', 'Volumen titulado', 'mL', 25], ['T', 'Volumen total de la solución', 'mL', 100], ['e', 'Hierro según la etiqueta', 'mg', 60]], formula: '<i>m</i><sub>Fe</sub> = 5·<i>V·C</i>·55,845·(<i>V</i><sub>total</sub>/<i>V</i><sub>titulado</sub>)', f(v) { const m = (5 * v.V * v.C * 55.845 * v.T) / v.a; if (!(v.a > 0) || !(m > 0)) throw new Error('Los volúmenes y la concentración deben ser mayores que cero.'); return [['Hierro en la parte titulada', 5 * v.V * v.C, 'mmol', { d: 4 }], ['Hierro en la tableta', m, 'mg', { d: 1 }], ['Respecto a la etiqueta', (100 * m) / v.e, '%', { d: 1 }]]; } },
+      analisis: ['¿Por qué se acidula con H₂SO₄ y no con HCl?', 'Si la titulación tarda media hora, ¿el resultado sale alto o bajo?', '¿Cómo cambia el cálculo si usas dicromato?'],
+      errores: ['Tomar como punto final un rosado que desaparece enseguida.', 'Titular sin suficiente ácido: se forma MnO₂ pardo.'], fuentes: ['harris', 'chang'],
+    },
     fuentes: ['chang', 'brown', 'harris', 'bard', 'crc', 'sawyer'],
     escena: {
-      cam: { az: 0.55, pol: 1.2, dist: 9.5, y: 2.6 },
-      crear(T3, g) { const o = { T: T3, g }; o.m = T3.matraz({ r: 1.15, color: '#E6F1F5', op: 0.5 }); g.add(o.m.g); o.b = T3.bureta({ y: 2.6, h: 3.4 }); g.add(o.b.g); o.gota = T3.esfera(0.06, '#7A1E8C', { op: 0.9 }); g.add(o.gota); o.et = T3.etiqueta('', { alto: 0.34 }); o.et.position.set(0, 7.1, 0); g.add(o.et); return o; },
-      actualizar(o, r, p) { const cOx = COL[r.P1.ox] || '#D8ECF2', cRe = COL[r.P1.red] || '#E6F1F5'; o.m.tinte(QUIM.mezcla('#E6F1F5', cRe, 0.55), 0.55).nivel(0.3 + Math.min(0.5, (p.va + p.v) / 220)); o.b.nivel(Math.max(0.02, 1 - p.v / 50)); o.gota.material.color.copy(o.T.col(cOx)); o.et.texto(`${num(p.v, 2)} mL`); },
-      animar(o, t) { const k = (t * 0.9) % 1; o.gota.position.set(0, 2.55 - k * 0.6, 0); o.gota.visible = k < 0.95; },
+      cam: { az: 0.4, pol: 1.28, dist: 14, y: 3.2 },
+      crear(T3, g) { const o = { T: T3, g, k: T3.titulador(g, { cap: 50 }) }; o.et = T3.etiqueta('', { alto: 0.38, fondo: true }); o.et.position.set(1.75, 4.6, 0); g.add(o.et); return o; },
+      actualizar(o, r, p) { const cOx = COL[r.P1.ox] || '#D8ECF2', cRe = COL[r.P1.red] || '#E6F1F5', { v, b, gota } = o.k; v.tinte(QUIM.mezcla('#E6F1F5', cRe, 0.55), 0.55).nivel(0.3 + Math.min(0.5, (p.va + p.v) / 220)); b.volumen(Math.min(50, p.v)); b.tinte(cOx, 0.78); gota.material.color.copy(o.T.col(cOx)); o.et.texto(`${num(p.v, 2)} mL`); },
+      animar(o, t) { o.k.animar(t); },
     },
   });
 })();

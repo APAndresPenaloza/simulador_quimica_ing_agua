@@ -1,0 +1,16 @@
+{
+  "name": "Laboratorio de química general y del agua",
+  "short_name": "Química",
+  "description": "Módulos en 3D con cálculo en vivo, teoría, preguntas y guías de laboratorio.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b3442",
+  "theme_color": "#0b3442",
+  "icons": [
+    { "src": "lib/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "lib/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "lib/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

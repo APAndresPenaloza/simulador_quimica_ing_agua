@@ -5,7 +5,8 @@
   const leerPct = (t) => { const o = {}; for (const m of String(t).matchAll(/([A-Z][a-z]?)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/g)) o[m[1]] = (o[m[1]] || 0) + F.leer(m[2]); return o; };
   const subs = (f) => Q.analizar(f).el;
   QUIM.modulo({
-    id: 'formula', grupo: 'general', unidad: 'U4', orden: 6.5, corto: 'Fórmula empírica', titulo: 'Fórmula empírica y molecular a partir del análisis',
+    id: 'formula', sim: 'CHO', grupo: 'general', unidad: 'U4', orden: 6.5, corto: 'Fórmula empírica', titulo: 'Fórmula empírica y molecular a partir del análisis',
+    claves: 'fórmula empírica molecular mínima análisis elemental combustión hidrato composición porcentual cristalización',
     idea: 'La composición en masa da la proporción de moles entre los elementos (fórmula empírica); la masa molar dice cuántas veces cabe esa unidad en la molécula (fórmula molecular).',
     controles: [
       { id: 'modo', et: 'Dato de laboratorio', tipo: 'lista', ini: 'pct', ops: [['pct', 'Composición en masa (%)'], ['comb', 'Análisis por combustión (CO₂ y H₂O)'], ['hid', 'Calentamiento de un hidrato']] },
@@ -71,13 +72,42 @@
       { t: 'Hidratos', p: ['Muchas sales cristalizan con agua en proporción fija, como el CuSO₄·5H₂O azul que se vuelve blanco al perderla. Calentar hasta masa constante y pesar da los moles de agua por mol de sal. El sulfato de aluminio que se usa como coagulante se vende hidratado, y su dosis se expresa a veces por la sal comercial y a veces como Al₂O₃: hay que saber cuál.'] },
     ],
     supuestos: ['Los datos de entrada se toman sin error; con datos reales las razones rara vez son exactas y se acepta una desviación de hasta 0,1.', 'En la combustión, el oxígeno se calcula por diferencia y se supone que la muestra solo tiene C, H y O.', 'En los hidratos se supone que toda la pérdida de masa es agua y que la sal no se descompone.', 'Pesos atómicos estándar de la IUPAC.'],
-    preguntas: ['¿Por qué el análisis por combustión no puede medir el oxígeno de la muestra?', 'Dos compuestos tienen la misma composición porcentual. ¿Qué medida los distingue?', 'Si el hidrato no se seca del todo, ¿el x calculado sale mayor o menor que el real?', 'Una planta compra sulfato de aluminio con 17 % de Al₂O₃. ¿Cómo conviertes una dosis de 30 mg/L de producto a mg/L de Al?'],
+    preguntas: [
+      ['¿Por qué el análisis por combustión no puede medir el oxígeno de la muestra?', 'Porque el oxígeno del CO₂ y del H₂O viene en parte de la muestra y en parte del O₂ con que se quemó. Se halla por diferencia: masa de la muestra menos la de C y la de H.'],
+      ['Dos compuestos tienen la misma composición porcentual. ¿Qué medida los distingue?', 'La masa molar. CH₂O es la fórmula empírica del formaldehído (30 g/mol), del ácido acético (60) y de la glucosa (180). Se mide por espectrometría de masas, por crioscopía o por la densidad del vapor.'],
+      ['Si el hidrato no se seca del todo, ¿el <i>x</i> calculado sale mayor o menor que el real?', 'Menor. Se pierde menos agua de la que había, y la que queda se cuenta como sal anhidra: los dos errores van en el mismo sentido. Por eso se calienta hasta masa constante.'],
+      ['Una planta compra sulfato de aluminio con 17 % de Al₂O₃. ¿Cómo conviertes una dosis de 30 mg/L de producto a mg/L de Al?', '30 × 0,17 = 5,1 mg/L de Al₂O₃, y × 0,529 = 2,7 mg/L de Al. El factor 0,529 es la fracción de aluminio en la alúmina.'],
+    ],
+    quiz: [
+      ['Un compuesto tiene 40,0 % de C, 6,7 % de H y 53,3 % de O. Su fórmula empírica es', ['CH₂O', 'C₂H₄O', 'CHO₂', 'C₃H₇O₄'], '40,0/12,01 = 3,33; 6,7/1,008 = 6,65; 53,3/16,00 = 3,33: la proporción es 1 : 2 : 1.'],
+      ['Si la fórmula empírica es CH₂ y la masa molar es 56 g/mol, la molecular es', ['C₄H₈', 'C₂H₄', 'C₃H₆', 'C₄H₁₀'], '56 ÷ 14,03 = 4 unidades de CH₂.'],
+      ['Al quemar una muestra salen 44 mg de CO₂. Tenía de carbono', ['12 mg', '44 mg', '32 mg', '24 mg'], '44 × 12,01/44,01 = 12 mg: cada mol de CO₂ trae un mol de C.'],
+      ['Las razones de moles salen 1 : 1,33 : 1. Para llegar a enteros se multiplica por', ['3', '2', '4', '1,33'], '1,33 es 4/3. Queda 3 : 4 : 3. Redondear 1,33 a 1 da una fórmula falsa.'],
+      ['El CuSO₄·5H₂O pierde toda su agua al calentarlo. Eso es', ['el 36 % de su masa', 'el 5 % de su masa', 'el 64 % de su masa', 'el 18 % de su masa'], '5 × 18,015 ÷ 249,7 = 0,361.'],
+    ],
+    resuelto: () => { const c = (0.733 * 12.011) / 44.009, h = (0.3 * 2.016) / 18.015, o = 0.5 - c - h, n = [c / 12.011, h / 1.008, o / 15.999]; return { q: 'Al quemar 0,500 g de un compuesto con C, H y O salen 0,733 g de CO₂ y 0,300 g de H₂O. Su masa molar es 180 g/mol. Halla las dos fórmulas.', pasos: [
+      ['Masa de carbono', '', `0,733 × 12,011/44,009 = ${num(c, 4)} g`], ['Masa de hidrógeno', '', `0,300 × 2,016/18,015 = ${num(h, 4)} g`], ['Oxígeno por diferencia', '', `0,500 − ${num(c, 4)} − ${num(h, 4)} = ${num(o, 4)} g`], ['Moles de cada uno', '', `C: ${num(n[0], 4)};   H: ${num(n[1], 4)};   O: ${num(n[2], 4)}`], ['Dividir por el menor', '', `1 : ${num(n[1] / n[2], 2)} : 1 → CH₂O, 30,03 g/mol`], ['Unidades en la molécula', '', '180 ÷ 30,03 = 6'],
+    ], r: 'Empírica CH₂O y molecular C₆H₁₂O₆, como la glucosa. La fructosa tiene las mismas dos fórmulas: para distinguirlas hace falta conocer la estructura.' }; },
+    practica: {
+      titulo: 'Agua de cristalización del sulfato de cobre', objetivo: 'Hallar cuántas moléculas de agua acompañan a cada CuSO₄ calentando el hidrato hasta masa constante.',
+      materiales: ['CuSO₄·5H₂O, unos 2,5 g', 'Crisol con tapa y pinzas', 'Plancha o mechero con triángulo', 'Balanza de 0,001 g', 'Desecador'],
+      seguridad: ['El sulfato de cobre irrita y es tóxico para los peces: guárdalo para reutilizarlo.', 'El crisol caliente no se distingue del frío: usa siempre pinzas.', 'No pases de 300 °C: si el sólido se oscurece, se está descomponiendo.'],
+      pasos: ['Calienta el crisol vacío 5 minutos, enfríalo en el desecador y pésalo.', 'Agrega el hidrato y pesa otra vez.', 'Calienta suave 10 minutos, moviendo el sólido, hasta que el azul pase a blanco grisáceo.', 'Enfría en el desecador y pesa.', 'Vuelve a calentar 5 minutos y pesa hasta que dos masas seguidas difieran menos de 0,005 g.', 'Agrega una gota de agua al sólido frío y observa.'],
+      registro: { cols: ['Pesada', 'Masa (g)'], filas: [['Crisol vacío'], ['Crisol con hidrato'], ['Después del primer calentamiento'], ['Después del segundo'], ['Después del tercero']] },
+      calculo: { campos: [['c', 'Crisol vacío', 'g', 25], ['h', 'Crisol con hidrato', 'g', 27.5], ['s', 'Crisol con sal seca', 'g', 26.6]], formula: '<i>x</i> = (<i>m</i><sub>agua</sub>/18,015)/(<i>m</i><sub>sal</sub>/159,6)', f(v) { const a = v.h - v.s, s = v.s - v.c; if (!(s > 0) || !(a >= 0)) throw new Error('Las masas deben ir de mayor a menor: con hidrato, con sal seca y vacío.'); const x = a / 18.015 / (s / 159.6); return [['Agua perdida', a, 'g', { d: 3 }], ['CuSO₄ anhidro', s, 'g', { d: 3 }], ['Moléculas de agua por CuSO₄', x, '', { principal: 1, d: 2 }], ['Agua en el hidrato', (100 * a) / (a + s), '%', { d: 1, nota: 'teórico para 5 H₂O: 36,1 %' }]]; } },
+      analisis: ['¿Tu x sale mayor o menor que 5? Relaciónalo con el color final del sólido.', '¿Por qué el sólido blanco sirve para detectar agua en el etanol?', 'El calor que se siente al agregar la gota, ¿de dónde sale?'],
+      errores: ['Pesar el crisol caliente: las corrientes de aire lo hacen parecer más liviano.', 'Dejar el sólido fuera del desecador: toma agua del aire.'], fuentes: ['chang', 'brown'],
+    },
     fuentes: ['chang', 'brown', 'iupacPesos', 'standard'],
     escena: {
-      cam: { az: 0.6, pol: 1.2, dist: 8, y: 0.4 },
-      crear(T3, g) { const o = { T: T3, g, k: '' }; o.et = T3.etiqueta('', { alto: 0.4 }); o.et.position.set(0, 2.6, 0); g.add(o.et); return o; },
-      actualizar(o, r) { const f = r.hid ? r.f.split('·')[0] : r.fm; o.et.texto(T(r.hid ? r.f : r.fm)); if (o.k === f) return; o.k = f; if (o.m) o.g.remove(o.m); o.m = o.T.racimo(f, 0.62); o.g.add(o.m); },
-      animar(o, t, dt) { if (o.m) o.m.rotation.y += dt * 0.25; },
+      cam: { az: 0.25, pol: 1.12, dist: 9.4, y: 1.0 }, mesa: true,
+      crear(T3, g) { const o = { T: T3, g, k: '', fil: new THREE.Group() }; const b = T3.placa(6.6, 0.14, 4.4, '#24404B', { rug: 0.55, radio: 0.16 }); b.position.y = 0.07; g.add(b, o.fil, T3.sombra(4)); o.et = T3.etiqueta('', { alto: 0.52, fondo: true }); o.et.position.set(0, 2.85, -0.6); g.add(o.et); return o; },
+      actualizar(o, r) {
+        // Inventario de la molécula: una fila por elemento, un átomo por esfera. No pretende mostrar la estructura, que la fórmula no da.
+        const f = r.hid ? r.f : r.fm; o.et.texto(T(f)); if (o.k === f) return; o.k = f; o.fil.clear(); const el = Object.entries(Q.analizar(f).el), n = Math.max(...el.map(([, c]) => Math.min(c, 24))), por = n > 12 ? 12 : Math.max(n, 6), filas = el.flatMap(([s, c]) => { const q = []; for (let i = 0; i < Math.min(c, 36); i += por) q.push([s, Math.min(por, Math.min(c, 36) - i), i ? 0 : c]); return q; }), dz = Math.min(0.95, 3.8 / filas.length), dx = Math.min(0.82, 5.0 / por), k = Math.min(1, Math.min(dz, dx) / 0.95);
+        filas.forEach(([s, c, tot], j) => { const z = (j - (filas.length - 1) / 2) * dz; for (let i = 0; i < c; i++) { const a = o.T.atomo(s, k); a.position.set(-2.2 + i * dx, 0.14 + o.T.radio(s) * k, z); a.userData = { y: a.position.y, f: j * 0.7 + i * 0.35 }; o.fil.add(a); } if (tot) { const e = o.T.etiqueta(`${s} × ${tot}`, { alto: 0.34 }); e.position.set(-3.95, 0.42, z); o.fil.add(e); } });
+      },
+      animar(o, t) { o.fil.children.forEach((a) => { if (a.userData.y) a.position.y = a.userData.y + 0.03 * Math.max(0, Math.sin(t * 1.6 - a.userData.f)); }); },
     },
   });
 })();

@@ -2,7 +2,8 @@
 (function () {
   const { motor: Q, formato: F } = QUIM, { num, util } = F;
   QUIM.modulo({
-    id: 'intercambio', grupo: 'agua', orden: 11.5, corto: 'Intercambio iónico', titulo: 'Intercambio iónico: ablandamiento, ruptura y regeneración',
+    id: 'intercambio', sim: 'R⁻', grupo: 'agua', orden: 11.5, corto: 'Intercambio iónico', titulo: 'Intercambio iónico: ablandamiento, ruptura y regeneración',
+    claves: 'resina catiónica zeolita ablandador salmuera regeneración ruptura capacidad selectividad sodio',
     idea: 'Una resina catiónica en forma sodio cambia cada Ca²⁺ o Mg²⁺ del agua por dos Na⁺ hasta que se satura; entonces se regenera con salmuera, que invierte el equilibrio por la masa de sodio.',
     controles: [
       { id: 'dur', et: 'Dureza del agua de entrada', un: 'mg/L CaCO₃', min: 20, max: 800, paso: 5, ini: 282 },
@@ -58,17 +59,33 @@
       { t: 'Regeneración y eficiencia', p: ['La regeneración pasa salmuera (8 a 12 % de NaCl) a contracorriente o en el mismo sentido, y luego se enjuaga. La capacidad de operación crece con la dosis de sal pero con rendimientos decrecientes: con 80 g/L se recupera cerca de 1 eq/L y con 240 g/L cerca de 1,5 eq/L. La salmuera agotada, rica en cloruros, es el principal problema ambiental del ablandamiento.'] },
     ],
     supuestos: ['La capacidad de operación sale de una curva típica de resina catiónica fuerte (1,6·(1 − e^(−dosis/90)) eq/L); la de un producto real está en su ficha técnica.', 'La forma de la curva de ruptura usa el modelo de Thomas con una pendiente fija (N = 14), ilustrativa: depende del caudal, el tamaño de las esferas y la temperatura.', 'Toda la dureza se intercambia por sodio; se ignoran el hierro, el manganeso y la fuga de dureza por regeneración incompleta.', 'El volumen de salmuera se calcula al 10 % y con densidad 1,07 kg/L.'],
-    preguntas: ['¿Por qué no conviene ablandar con resina un agua con hierro disuelto?', 'Si se duplica la dosis de sal, ¿se duplica el agua blanda por ciclo? Usa la segunda gráfica.', '¿Qué alternativa al ablandamiento con resina no agrega sodio al agua? Compara con el ablandamiento con cal.', 'Una caldera exige menos de 2 mg/L de dureza. ¿Qué cambia en el diseño frente a un ablandador doméstico?'],
+    preguntas: [
+      ['¿Por qué no conviene ablandar con resina un agua con hierro disuelto?', 'El Fe²⁺ se intercambia como el calcio, pero dentro de la resina se oxida a Fe(OH)₃, que la salmuera no arrastra. Ensucia los granos y les quita capacidad. Primero hay que retirar el hierro.'],
+      ['Si se duplica la dosis de sal, ¿se duplica el agua blanda por ciclo? Usa la segunda gráfica.', 'No. De 120 a 240 g de sal por litro de resina, la capacidad pasa de 1,18 a 1,49 eq/L: solo 26 % más agua. El gasto de sal por equivalente retirado sube de 102 a 161 g.'],
+      ['¿Qué alternativa al ablandamiento con resina no agrega sodio al agua? Compara con el ablandamiento con cal.', 'La cal: precipita el calcio y el magnesio, y baja los sólidos disueltos. Deja cerca de 80 mg/L de dureza y mucho lodo. La resina llega casi a cero, pero agrega sodio y produce salmuera. La nanofiltración es otra opción sin sodio.'],
+      ['Una caldera exige menos de 2 mg/L de dureza. ¿Qué cambia en el diseño frente a un ablandador doméstico?', 'Más sal por litro de resina y regeneración a contracorriente, para que el agua salga por la zona mejor regenerada. Suele haber dos columnas en serie y un medidor de dureza en línea para cortar antes de la fuga.'],
+    ],
+    quiz: [
+      ['Por cada Ca²⁺ que retiene, una resina en forma sodio suelta', ['2 Na⁺', '1 Na⁺', '2 H⁺', '1 Mg²⁺'], 'Se conserva la carga: un ion de +2 se cambia por dos de +1.'],
+      ['El agua ablandada con resina tiene', ['casi los mismos sólidos disueltos, con más sodio', 'muchos menos sólidos disueltos y sin sodio', 'menos alcalinidad y la misma dureza', 'un pH cercano a 3 y más cloruro'], 'Se cambia un catión por otro. El bicarbonato, el cloruro y el sulfato siguen ahí.'],
+      ['La salmuera regenera la resina porque', ['su alta concentración de Na⁺ invierte el equilibrio', 'el cloruro disuelve el calcio retenido', 'la sal calienta la resina y suelta el calcio', 'la resina siempre prefiere el Na⁺ al Ca²⁺'], 'En agua diluida la resina prefiere el Ca²⁺. Con mucho sodio esa preferencia se vence.'],
+      ['La ruptura de una columna es el momento en que', ['la dureza empieza a aparecer en la salida', 'se rompen los granos de resina', 'se acaba la sal', 'el caudal cae a cero'], 'Indica que la zona de intercambio llegó al fondo: hay que regenerar.'],
+      ['Una resina catiónica fuerte, en agua diluida, retiene más', ['Ca²⁺', 'Na⁺', 'K⁺', 'H⁺'], 'La afinidad crece con la carga y, a igual carga, con el tamaño del ion sin hidratar.'],
+    ],
+    resuelto: () => { const e = 280 / 50.043, V = (60 * 1.2) / e; return { q: 'Un hotel gasta 12 m³/día de agua con 280 mg/L de dureza. Su ablandador tiene 60 L de resina que trabaja a 1,2 eq/L y se regenera con 120 g de sal por litro. ¿Cada cuánto se regenera, cuánta sal gasta y cuánto sodio agrega?', pasos: [
+      ['Dureza en equivalentes', '', `280 ÷ 50,04 = ${num(e, 2)} meq/L = ${num(e, 2)} eq/m³`], ['Capacidad de la columna', '', '60 L × 1,2 eq/L = 72 eq'], ['Agua por ciclo', '', `72 ÷ ${num(e, 2)} = ${num(V, 1)} m³ → ${num((V / 12) * 24, 0)} h`], ['Sal por regeneración', '', '60 × 120 g = 7,2 kg'], ['Sodio que se agrega', 'Un equivalente de Na⁺ por cada uno de dureza.', `${num(e, 2)} × 22,99 = ${num(e * 22.99, 0)} mg/L`],
+    ], r: `Se regenera cada ${num((V / 12) * 24, 0)} horas con 7,2 kg de sal, y el agua sale con ${num(e * 22.99, 0)} mg/L más de sodio: conviene dejar sin ablandar la que se usa para beber.` }; },
     fuentes: ['crittenden', 'helfferich', 'thomas', 'edzwald', 'romeroPurificacion'],
     escena: {
-      cam: { az: 0.5, pol: 1.25, dist: 11, y: 2.6 },
+      cam: { az: 0.45, pol: 1.25, dist: 14, y: 3.25 },
       crear(T3, g) {
-        const o = { T: T3, g, b: [] }; const c = T3.cilindro(1, 1, 5, '#DDF3F7', { op: 0.16, rug: 0.06, lado: 2, abierto: true }); c.position.y = 2.6; c.renderOrder = 4; g.add(c, T3.sombra(1.8));
-        o.mN = T3.mat('#C9783A', { rug: 0.4 }); o.mC = T3.mat('#F2E6C9', { rug: 0.4 }); for (let i = 0; i < 300; i++) { const a = Math.random() * 6.283, q = Math.sqrt(Math.random()) * 0.86, y = 0.25 + Math.random() * 4; const s = T3.esfera(0.13, '#C9783A', { rug: 0.4 }); s.position.set(q * Math.cos(a), y, q * Math.sin(a)); s.userData.y = y; g.add(s); o.b.push(s); }
-        o.agua = T3.enjambre({ n: 80, r: 0.05, color: '#7CC9E4', cil: { r: 0.9, h: 4.6 }, y0: 0.1, vel: 1.2 }); g.add(o.agua.obj); return o;
+        const o = { T: T3, g, n: 620, d: [] }, me = { met: 0.78, rug: 0.32 }, R = T3.azarFijo(4); const c = T3.cilindro(1, 1, 5, '#DDF3F7', { op: 0.17, rug: 0.05, lado: 2, abierto: true }); c.position.y = 2.95; c.renderOrder = 4; g.add(c, T3.sombra(2));
+        [0.4, 5.5].forEach((y) => { const b = T3.cilindro(1.14, 1.14, 0.2, '#8FA0A8', me); b.position.y = y; g.add(b); }); [0, 1, 2].forEach((i) => { const a = (i * 2 * Math.PI) / 3 + 0.4; g.add(T3.barra([1.02 * Math.cos(a), 0, 1.02 * Math.sin(a)], [1.02 * Math.cos(a), 0.4, 1.02 * Math.sin(a)], 0.07, '#5B6B73', { rug: 0.5 })); }); g.add(T3.tubo([[-2.3, 6.35, 0], [-0.6, 6.35, 0], [0, 6.2, 0], [0, 5.6, 0]], 0.13, '#8FA0A8', me), T3.tubo([[0, 0.35, 0], [0, 0.18, 0], [0.7, 0.16, 0], [2.3, 0.16, 0]], 0.13, '#8FA0A8', me)); const l1 = T3.etiqueta('agua dura', { alto: 0.36, fondo: true }), l2 = T3.etiqueta('agua blanda', { alto: 0.36, fondo: true }); l1.position.set(-2.1, 6.85, 0); l2.position.set(2.2, 0.65, 0); g.add(l1, l2);
+        o.m = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), T3.acabado(new THREE.MeshStandardMaterial({ roughness: 0.3 }), 'solido'), o.n); o.m.frustumCulled = false; const M = new THREE.Matrix4(); for (let i = 0; i < o.n; i++) { const a = R() * 6.283, q = Math.sqrt(R()) * 0.87, y = 0.62 + (4.1 * (i + R())) / o.n, s = 0.095 + R() * 0.035; M.makeScale(s, s, s); M.setPosition(q * Math.cos(a), y, q * Math.sin(a)); o.m.setMatrixAt(i, M); o.d.push(y); } g.add(o.m); o.cN = T3.col('#C9783A'); o.cC = T3.col('#F2E6C9');
+        o.agua = T3.enjambre({ n: 80, r: 0.042, color: '#7CC9E4', cil: { r: 0.9, h: 4.7 }, y0: 0.55, vel: 1.2 }); g.add(o.agua.obj); return o;
       },
       actualizar(o, r) { o.bv = r.BVr; },
-      animar(o, t, dt) { const ciclo = (t * 0.05) % 1, frente = 4.25 - ciclo * 4.2; o.b.forEach((s) => { const m = s.userData.y > frente ? o.mC : o.mN; if (s.material !== m) s.material = m; }); o.agua.mover(dt, (P, U, a) => { U[a + 1] -= 0.06; }); },
+      animar(o, t, dt) { const ciclo = (t * 0.05) % 1, frente = 4.75 - ciclo * 4.2, c = new THREE.Color(); o.d.forEach((y, i) => { const k = Math.max(0, Math.min(1, (y - frente) / 0.5 + 0.5)); o.m.setColorAt(i, c.copy(o.cN).lerp(o.cC, k)); }); o.m.instanceColor.needsUpdate = true; o.agua.mover(dt, (P, U, a) => { U[a + 1] -= 0.06; }); },
     },
   });
 })();

@@ -4,7 +4,8 @@
   const NOMBRE = { Fe3: 'Fe³⁺ disuelto', Fe2: 'Fe²⁺ disuelto', FeOH3: 'Fe(OH)₃ sólido (óxido férrico)', FeOH2: 'Fe(OH)₂ sólido', Fe: 'hierro metálico' };
   const COLOR = { Fe3: '#E2B54A', Fe2: '#CFE7C4', FeOH3: '#C26A2E', FeOH2: '#8FB07A', Fe: '#8A8F96' };
   QUIM.modulo({
-    id: 'pourbaix', grupo: 'agua', orden: 15.5, corto: 'Diagrama Eh–pH del hierro', titulo: 'Diagrama Eh–pH (Pourbaix) del hierro',
+    id: 'pourbaix', sim: 'Eh', grupo: 'agua', orden: 15.5, corto: 'Diagrama Eh–pH del hierro', titulo: 'Diagrama Eh–pH (Pourbaix) del hierro',
+    claves: 'potencial redox diagrama pourbaix hierro predominancia estabilidad corrosión anóxico electrodo',
     idea: 'El potencial redox y el pH juntos deciden en qué forma está el hierro: disuelto como Fe²⁺ en un pozo sin oxígeno, precipitado como Fe(OH)₃ cuando se oxida, o metálico solo a potenciales que el agua no soporta.',
     controles: [
       { id: 'C', et: 'Hierro disuelto que marca el límite de las zonas', un: 'mg/L', min: 0.001, max: 100, log: true, ini: 0.5, ayuda: 'Las fronteras con los sólidos se dibujan para esta concentración.' },
@@ -57,12 +58,28 @@
       { t: 'Corrosión de tuberías', p: ['El hierro metálico solo es estable por debajo de la línea del hidrógeno: en el agua siempre tiende a oxidarse. La protección catódica baja el potencial de la tubería hasta la zona del metal, y las capas de óxido o de carbonato (agua con índice de Langelier positivo) la aíslan del agua.'] },
     ],
     supuestos: ['Solo cinco especies: Fe³⁺, Fe²⁺, Fe(OH)₃ amorfo, Fe(OH)₂ y Fe metálico. Se ignoran los hidroxocomplejos (FeOH²⁺, Fe(OH)₄⁻), los carbonatos (siderita) y los sulfuros, que en aguas reales cambian algunas fronteras.', 'Constantes de phreeqc.dat para el Fe³⁺/Fe²⁺ y el Fe(OH)₃ amorfo, de Stumm y Morgan (1996) para el Fe(OH)₂ y del CRC para el Fe²⁺/Fe; 25 °C y actividades iguales a las concentraciones.', 'La línea del O₂ se dibuja con la presión parcial del aire; la del H₂, con 1 atm.', 'El Eh medido se toma como si fuera de equilibrio; en la práctica el ORP de aguas naturales es una medida aproximada.'],
-    preguntas: ['¿Por qué el agua de un pozo sale transparente y a las pocas horas se pone parda en el tanque?', 'Con el diagrama, ¿qué hace más fácil precipitar el hierro: subir el pH o subir el potencial? ¿Por qué se airea y a veces también se agrega cal?', '¿Qué pasa en el fondo de un embalse estratificado cuando se acaba el oxígeno? ¿Qué le hace eso a la captación?', 'Explica con el diagrama por qué un clavo de hierro se corroe en agua aireada.'],
+    preguntas: [
+      ['¿Por qué el agua de un pozo sale transparente y a las pocas horas se pone parda en el tanque?', 'En el acuífero el Eh es bajo y el punto está en el campo del Fe²⁺. En el tanque el oxígeno lo sube varios cientos de milivoltios, el punto pasa al campo del Fe(OH)₃ y precipita.'],
+      ['Con el diagrama, ¿qué hace más fácil precipitar el hierro: subir el pH o subir el potencial? ¿Por qué se airea y a veces también se agrega cal?', 'Las dos cosas. La frontera entre Fe²⁺ y Fe(OH)₃ baja 177 mV por unidad de pH: subir el pH de 6 a 7 equivale a subir el Eh 177 mV. El aire aporta el oxidante y la cal, además de mover el punto, acelera la reacción cien veces por unidad.'],
+      ['¿Qué pasa en el fondo de un embalse estratificado cuando se acaba el oxígeno? ¿Qué le hace eso a la captación?', 'El Eh baja y el Fe(OH)₃ del sedimento se reduce a Fe²⁺ soluble. Con él se sueltan manganeso y fósforo. Si la toma está en el fondo, llega hierro disuelto a la planta: conviene captar a otro nivel o airear el embalse.'],
+      ['Explica con el diagrama por qué un clavo de hierro se corroe en agua aireada.', 'El hierro metálico solo es estable por debajo de la línea en que el agua da hidrógeno: no comparte ningún campo con ella. Con oxígeno pasa a Fe²⁺ y luego a óxido. En concreto, a pH 12 o 13, se cubre de una capa que lo protege.'],
+    ],
+    quiz: [
+      ['Una línea vertical en un diagrama Eh–pH indica un equilibrio', ['ácido-base, sin electrones', 'redox, sin H⁺', 'con un gas', 'que depende de la temperatura'], 'Si no hay electrones, el potencial no influye. Una línea horizontal es lo contrario.'],
+      ['Por encima de la línea O₂/H₂O', ['el agua se oxida y suelta O₂', 'el agua se reduce y suelta H₂', 'el agua hierve', 'el hierro es metálico'], 'Es el límite superior de estabilidad del agua. El inferior es la línea del H₂.'],
+      ['Un electrodo de Ag/AgCl marca +150 mV. El Eh es cercano a', ['+347 mV', '−47 mV', '+150 mV', '+391 mV'], 'Hay que sumar el potencial de la referencia, 197 mV, frente al electrodo de hidrógeno.'],
+      ['El diagrama no dice', ['cuánto tarda en formarse la especie estable', 'a qué pH predomina cada una', 'a qué potencial predomina cada una', 'cuáles son sólidas'], 'Es termodinámica. El Fe²⁺ puede durar horas en agua aireada a pH 6.'],
+      ['Con pH 7 y Eh = 0 V, el hierro disuelto está como', ['Fe²⁺', 'Fe³⁺', 'Fe(OH)₄⁻', 'Fe metálico'], 'Es lo común en aguas subterráneas sin oxígeno.'],
+    ],
+    resuelto: () => { const c = 5 / FE, E0 = 0.771 + 0.05916 * 4.891, E = E0 - 0.17748 * 6.8 - 0.05916 * Math.log10(c); return { q: 'Un agua de pozo tiene pH 6,8 y 5 mg/L de Fe²⁺. El electrodo de Ag/AgCl marca −180 mV. ¿Es estable el Fe²⁺? ¿A qué Eh empieza a precipitar Fe(OH)₃?', pasos: [
+      ['Pasar a Eh', 'La referencia de Ag/AgCl está a +197 mV.', 'Eh = −180 + 197 = +17 mV'], ['Escribir el equilibrio', '', 'Fe(OH)₃ + 3 H⁺ + e⁻ ⇌ Fe²⁺ + 3 H₂O'], ['Potencial estándar', 'Del par Fe³⁺/Fe²⁺ y de la solubilidad del Fe(OH)₃ amorfo (log <i>K</i> = 4,89).', `<i>E</i>° = 0,771 + 0,05916 × 4,89 = ${num(E0, 3)} V`], ['Concentración', '', `5 ÷ 55.845 = ${util(c)} mol/L`], ['Ecuación de Nernst', '', `<i>E</i> = ${num(E0, 3)} − 0,1775 × 6,8 − 0,05916·log(${util(c)}) = ${num(E, 3)} V`],
+    ], r: `A +17 mV el Fe²⁺ es estable. Empieza a precipitar cuando el Eh pasa de ${num(1000 * E, 0)} mV, y el contacto con el aire lo sube enseguida.` }; },
     fuentes: ['pourbaix', 'stumm', 'benjamin', 'phreeqc', 'crc', 'res2115'],
     escena: {
-      cam: { az: 0.55, pol: 1.15, dist: 7.5, y: 1.2 },
-      crear(T3, g) { const o = { T: T3, g }; o.v = T3.vaso({ r: 1.2, h: 2.4, color: '#E6F1F5', op: 0.4 }); o.v.nivel(0.8); g.add(o.v.g); o.f = T3.enjambre({ n: 160, r: 0.07, color: '#C26A2E', cil: { r: 1.1, h: 1.8 }, y0: 0.08, vel: 0.25, emis: 0.05 }); g.add(o.f.obj); o.clavo = T3.cilindro(0.05, 0.05, 2.2, '#8A8F96', { met: 0.8, rug: 0.35 }); o.clavo.position.set(0.55, 1.2, 0.2); o.clavo.rotation.z = 0.25; g.add(o.clavo); return o; },
-      actualizar(o, r) { const z = r.zona; o.v.tinte(z === 'FeOH3' ? '#D9B38C' : COLOR[z] || '#E6F1F5', z === 'FeOH3' ? 0.55 : 0.4); o.f.color(COLOR[z]).meta(z === 'FeOH3' || z === 'FeOH2' ? 150 : 0); o.clavo.visible = z === 'Fe' || z === 'Fe2'; },
+      cam: { az: 0.42, pol: 1.2, dist: 9.6, y: 1.5 },
+      crear(T3, g) { const o = { T: T3, g }; g.position.x = -0.9; o.v = T3.vaso({ r: 1.25, h: 2.5, color: '#E6F1F5', op: 0.4 }); o.v.nivel(0.8); g.add(o.v.g); o.f = T3.enjambre({ n: 170, r: 0.05, color: '#C26A2E', cil: { r: 1.12, h: 1.75 }, y0: 0.08, vel: 0.25, emis: 0.02, forma: 'grumo' }); o.lo = T3.lecho({ r: 1.17, color: '#C26A2E', rizo: 0.5 }); o.lo.position.y = 0.05; g.add(o.f.obj, o.lo); o.clavo = new THREE.Group(); const cu = T3.cilindro(0.055, 0.055, 2.1, '#8A8F96', { met: 0.9, rug: 0.35 }), ca = T3.cilindro(0.16, 0.16, 0.06, '#8A8F96', { met: 0.9, rug: 0.35 }), pu = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.2, 18), T3.mat('#8A8F96', { met: 0.9, rug: 0.35 })); ca.position.y = 1.07; pu.position.y = -1.15; pu.rotation.x = Math.PI; o.clavo.add(cu, ca, pu); o.clavo.position.set(-0.35, 1.3, 0.25); o.clavo.rotation.z = -0.32; g.add(o.clavo);
+        const e = T3.electrodo(2.7, [[0.2, 2.95, 0.1], [1.3, 2.7, 0.2], [1.9, 0.9, 0.2], [2.1, 0.25, 0.3]]); e.position.set(0.55, 0.3, -0.1); o.m = T3.medidor({ w: 1.6, titulo: 'potencial redox' }); o.m.g.position.set(2.9, 0, 0.7); o.m.g.rotation.y = -0.3; g.add(e, o.m.g); return o; },
+      actualizar(o, r, p) { const z = r.zona, sol = z === 'FeOH3' || z === 'FeOH2'; o.v.tinte(z === 'FeOH3' ? '#D9B38C' : COLOR[z] || '#E6F1F5', z === 'FeOH3' ? 0.55 : 0.4); o.f.color(COLOR[z]).meta(sol ? 150 : 0); o.lo.material.color.copy(o.T.col(COLOR[z])); o.lo.alto(sol ? 0.16 : 0); o.clavo.visible = z === 'Fe' || z === 'Fe2'; o.m.texto(num(p.E, 0), 'mV'); },
       animar(o, t, dt) { o.f.mover(dt, (P, U, a) => { U[a + 1] -= 0.02; }); },
     },
   });

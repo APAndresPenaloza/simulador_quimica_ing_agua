@@ -3,7 +3,8 @@
   const { motor: Q, formato: F } = QUIM, { num, util } = F;
   const fin = (a) => (a <= 30 ? 4.9 : a <= 150 ? 4.9 - (0.3 * (a - 30)) / 120 : a <= 500 ? 4.6 - (0.3 * (a - 150)) / 350 : 4.3); // Standard Methods 2320 B
   QUIM.modulo({
-    id: 'alcalinidad', grupo: 'agua', orden: 10.5, corto: 'Alcalinidad y titulación', titulo: 'Alcalinidad: titulación, alcalinidad P y T y especies',
+    id: 'alcalinidad', sim: 'Alc', grupo: 'agua', orden: 10.5, corto: 'Alcalinidad y titulación', titulo: 'Alcalinidad: titulación, alcalinidad P y T y especies',
+    claves: 'alcalinidad fenolftaleína total titulación h2so4 bicarbonato carbonato hidróxido p y t gran punto final',
     idea: 'La alcalinidad es la capacidad del agua para neutralizar ácido. Se mide titulando con ácido fuerte hasta pH 8,3 (alcalinidad a la fenolftaleína, P) y hasta 4,3–4,9 (alcalinidad total, T); de P y T se deducen OH⁻, CO₃²⁻ y HCO₃⁻.',
     controles: [
       { id: 'alc', et: 'Alcalinidad total de la muestra', un: 'mg/L CaCO₃', min: 5, max: 500, paso: 1, ini: 200 },
@@ -59,13 +60,38 @@
       { t: 'Por qué importa en tratamiento', p: ['La alcalinidad es la reserva que el agua gasta cuando se le agrega un coagulante ácido: cada mg/L de sulfato de aluminio consume unos 0,5 mg/L de alcalinidad, y si no alcanza hay que agregar cal o soda. También entra en el índice de Langelier (corrosión e incrustación), en la nitrificación (7,14 mg CaCO₃ por mg de N) y en la Resolución 2115, que fija un máximo de 200 mg/L.'] },
     ],
     supuestos: ['Sistema cerrado durante la titulación: el CO₂ que se forma no escapa. En la práctica se agita poco cerca del punto final.', 'Solo el sistema carbonato y el agua aportan alcalinidad; boratos, silicatos y fosfatos se ignoran.', 'Actividades con la ecuación de Davies a partir de los sólidos disueltos; constantes de Plummer y Busenberg (1982).', 'La dilución por el ácido agregado se tiene en cuenta en la curva.'],
-    preguntas: ['¿Por qué el punto final de la alcalinidad total depende de cuánta alcalinidad tenga la muestra?', 'Un agua tiene P = T. ¿Qué especie aporta la alcalinidad y qué pH aproximado tiene?', 'Si la muestra se agita mucho y pierde CO₂ durante la titulación, ¿el punto final se adelanta o se atrasa?', 'Para coagular con 40 mg/L de alumbre un agua con 25 mg/L de alcalinidad, ¿alcanza la alcalinidad? ¿Cuánta cal agregarías?'],
+    preguntas: [
+      ['¿Por qué el punto final de la alcalinidad total depende de cuánta alcalinidad tenga la muestra?', 'Al terminar, el bicarbonato queda como CO₂ disuelto, y ese CO₂ fija el pH. Con más alcalinidad hay más CO₂ y el pH de equivalencia es menor: cerca de 4,9 para 30 mg/L, 4,6 para 150 y 4,3 para 500.'],
+      ['Un agua tiene P = T. ¿Qué especie aporta la alcalinidad y qué pH aproximado tiene?', 'Solo OH⁻: todo el ácido se gastó antes de pH 8,3. Con 50 mg/L hay 1 meq/L de hidróxido y el pH es 11.'],
+      ['Si la muestra se agita mucho y pierde CO₂ durante la titulación, ¿el punto final se adelanta o se atrasa?', 'Se atrasa. Con menos CO₂ el pH queda más alto y hace falta algo más de ácido para llegar al pH elegido: la alcalinidad sale un poco mayor que la real.'],
+      ['Para coagular con 40 mg/L de alumbre un agua con 25 mg/L de alcalinidad, ¿alcanza la alcalinidad? ¿Cuánta cal agregarías?', 'El alumbre gasta 40 × 0,505 = 20 mg/L y quedan 5: es muy poco y el pH cae. Para dejar 30 mg/L de reserva faltan 25, que piden 25 × 0,74 = 18,5 mg/L de Ca(OH)₂.'],
+    ],
+    quiz: [
+      ['La alcalinidad total se titula con ácido hasta un pH', ['cercano a 4,5', 'igual a 7,0', 'cercano a 8,3', 'cercano a 10,3'], 'Ahí todo el HCO₃⁻ se convirtió en CO₂. A 8,3 se termina el CO₃²⁻ y es la alcalinidad P.'],
+      ['Si la alcalinidad a la fenolftaleína es cero, la muestra solo tiene', ['HCO₃⁻', 'CO₃²⁻', 'OH⁻', 'CO₂'], 'Su pH ya es menor que 8,3. Es el caso de casi todas las aguas naturales.'],
+      ['Para 100 mL de muestra se gastan 12,0 mL de H₂SO₄ 0,02 eq/L. La alcalinidad es', ['120 mg/L', '12 mg/L', '240 mg/L', '60 mg/L'], '12,0 × 0,02 × 50.000 ÷ 100 = 120. Con esos volúmenes, cada mL son 10 mg/L.'],
+      ['Con P = 30 y T = 100 mg/L, el carbonato vale, como CaCO₃,', ['60 mg/L', '30 mg/L', '70 mg/L', '100 mg/L'], 'P es menor que la mitad de T: el CO₃²⁻ es 2P y el resto, 40, es HCO₃⁻.'],
+      ['¿Qué agua puede neutralizar más ácido?', ['la de pH 7,2 y alcalinidad 250 mg/L', 'la de pH 9,0 y alcalinidad 40 mg/L', 'la de pH 8,5 y alcalinidad 100 mg/L', 'la de pH 10 y alcalinidad 60 mg/L'], 'El pH mide lo que hay en el momento; la alcalinidad, cuánto ácido aguanta.'],
+    ],
+    resuelto: () => { const f = (v) => (v * 0.02 * 50043) / 100, P = f(2.4), T = f(15.6), r = Q.relacionesPT(P, T); return { q: 'Una muestra de 100 mL gasta 2,4 mL de H₂SO₄ 0,0200 eq/L hasta pH 8,3 y 15,6 mL en total hasta pH 4,5. Halla las alcalinidades P y T, y las especies.', pasos: [
+      ['Alcalinidad P', '', `2,4 × 0,0200 × 50.043 ÷ 100 = ${num(P, 0)} mg/L`], ['Alcalinidad T', '', `15,6 × 0,0200 × 50.043 ÷ 100 = ${num(T, 0)} mg/L`], ['Comparar', `P es menor que la mitad de T: hay carbonato y bicarbonato, sin hidróxido.`], ['Carbonato', 'Hasta pH 8,3 solo se tituló su mitad.', `2P = ${num(r.CO3, 0)} mg/L como CaCO₃ → × 0,600 = ${num((r.CO3 * 60.009) / 100.087, 0)} mg/L de CO₃²⁻`], ['Bicarbonato', '', `T − 2P = ${num(r.HCO3, 0)} mg/L como CaCO₃ → × 1,219 = ${num((r.HCO3 * 61.017) / 50.043, 0)} mg/L de HCO₃⁻`],
+    ], r: `P = ${num(P, 0)} y T = ${num(T, 0)} mg/L; ${num((r.CO3 * 60.009) / 100.087, 0)} mg/L de CO₃²⁻ y ${num((r.HCO3 * 61.017) / 50.043, 0)} mg/L de HCO₃⁻.` }; },
+    practica: {
+      titulo: 'Alcalinidad de un agua natural', objetivo: 'Medir las alcalinidades a la fenolftaleína y total de dos aguas, y deducir qué especies las aportan.',
+      materiales: ['H₂SO₄ 0,0200 eq/L normalizado', 'pH-metro calibrado, o fenolftaleína y verde de bromocresol con rojo de metilo', 'Bureta de 25 mL y erlenmeyer de 250 mL', 'Muestra de pozo o río y muestra de la llave', 'Tiosulfato, si la muestra tiene cloro'],
+      seguridad: ['El ácido diluido irrita los ojos: usa gafas.', 'No filtres ni agites la muestra: pierde CO₂.', 'Los residuos van al desagüe con agua.'],
+      pasos: ['Toma la muestra llenando el frasco hasta el borde y analízala el mismo día.', 'Mide 100 mL, agrega una gota de tiosulfato si hay cloro, y anota el pH.', 'Si el pH pasa de 8,3, agrega fenolftaleína y titula hasta que desaparezca el rosado: ese volumen es V_P.', 'Sigue con el segundo indicador, o con el pH-metro, hasta pH 4,5. El volumen total es V_T.', 'Haz tres repeticiones de cada muestra.'],
+      registro: { cols: ['Muestra', 'pH inicial', 'V_P (mL)', 'V_T (mL)'], filas: [['Pozo, 1'], ['Pozo, 2'], ['Pozo, 3'], ['Llave, 1'], ['Llave, 2'], ['Llave, 3']] },
+      calculo: { campos: [['V', 'Volumen de muestra', 'mL', 100], ['N', 'Normalidad del ácido', 'eq/L', 0.02], ['p', 'Volumen hasta pH 8,3', 'mL', 0], ['t', 'Volumen total hasta pH 4,5', 'mL', 15.2]], formula: 'Alc = <i>V</i><sub>ácido</sub>·<i>N</i>·50.043/<i>V</i><sub>muestra</sub>', f(v) { if (!(v.V > 0) || v.p > v.t || v.p < 0) throw new Error('El volumen total debe ser mayor o igual que el de la fenolftaleína.'); const P = (v.p * v.N * 50043) / v.V, T = (v.t * v.N * 50043) / v.V, r = Q.relacionesPT(P, T); return [['Alcalinidad a la fenolftaleína', P, 'mg/L CaCO₃', { d: 1 }], ['Alcalinidad total', T, 'mg/L CaCO₃', { principal: 1, d: 1 }], ['OH⁻', r.OH, 'mg/L CaCO₃', { d: 1 }], ['CO₃²⁻', r.CO3, 'mg/L CaCO₃', { d: 1 }], ['HCO₃⁻', r.HCO3, 'mg/L CaCO₃', { d: 1 }]]; } },
+      analisis: ['¿Cuál de las dos aguas aguanta más coagulante sin que el pH baje demasiado?', 'Compara la alcalinidad con la dureza. ¿Hay dureza permanente?', '¿Qué especies además de las del carbonato pueden aportar alcalinidad?'],
+      errores: ['Dejar la muestra destapada desde el día anterior.', 'Tomar el mismo punto final para aguas con alcalinidades muy distintas.'], fuentes: ['standard', 'sawyer'],
+    },
     fuentes: ['standard', 'snoeyink', 'benjamin', 'sawyer', 'plummer', 'romeroCalidad'],
     escena: {
-      cam: { az: 0.55, pol: 1.2, dist: 9.5, y: 2.6 },
-      crear(T3, g) { const o = { T: T3, g }; o.m = T3.matraz({ r: 1.15, color: '#E6F1F5', op: 0.55 }); g.add(o.m.g); o.b = T3.bureta({ y: 2.6, h: 3.4 }); g.add(o.b.g); o.et = T3.etiqueta('', { alto: 0.34 }); o.et.position.set(0, 7.1, 0); g.add(o.et); return o; },
-      actualizar(o, r, p) { const rosa = p.pH > 8.3 ? Math.min(1, (p.pH - 8.3) / 1.5) : 0; o.m.tinte(rosa > 0 ? QUIM.mezcla('#E9E2EE', '#D63384', rosa) : '#3FA7B5', rosa > 0 ? 0.6 : 0.5).nivel(0.45); o.b.nivel(Math.max(0.03, 1 - r.vf / 50)); o.et.texto(`${num(r.vf, 2)} mL hasta pH ${num(r.pf, 1)}`); },
-      animar() {},
+      cam: { az: 0.36, pol: 1.3, dist: 14, y: 3.2, ancho: 6.8 },
+      crear(T3, g) { const o = { T: T3, g, k: T3.titulador(g, { cap: 50, medidor: 'pH-metro' }) }; g.position.x = -0.6; o.et = T3.etiqueta('', { alto: 0.36, fondo: true }); o.et.position.set(2.2, 5.1, 0); g.add(o.et); return o; },
+      actualizar(o, r, p) { const rosa = p.pH > 8.3 ? Math.min(1, (p.pH - 8.3) / 1.5) : 0, { v, b, m } = o.k; v.tinte(rosa > 0 ? QUIM.mezcla('#E9E2EE', '#D63384', rosa) : '#3FA7B5', rosa > 0 ? 0.6 : 0.5).nivel(0.45); b.volumen(Math.min(50, r.vf)); m.texto(num(p.pH, 2), 'pH'); o.et.texto(`${num(r.vf, 2)} mL hasta pH ${num(r.pf, 1)}`); },
+      animar(o, t) { o.k.animar(t); },
     },
   });
 })();

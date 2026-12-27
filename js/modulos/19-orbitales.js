@@ -8,7 +8,8 @@
   const pl = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`;
   const region = (l) => (l < 380 ? 'ultravioleta' : l <= 750 ? 'visible' : 'infrarrojo');
   QUIM.modulo({
-    id: 'orbitales', grupo: 'general', unidad: 'U1', orden: 1.2, corto: 'Orbitales atómicos', titulo: 'El átomo hidrogenoide: orbitales, nodos y espectro',
+    id: 'orbitales', sim: 'ψ', grupo: 'general', unidad: 'U1', orden: 1.2, corto: 'Orbitales atómicos', titulo: 'El átomo hidrogenoide: orbitales, nodos y espectro',
+    claves: 'schrödinger función de onda números cuánticos nodos radial angular balmer lyman espectro hidrógeno bohr probabilidad s p d f',
     idea: 'La ecuación de Schrödinger para un electrón y un núcleo da funciones de onda ψ<sub>nlm</sub>: su cuadrado es la densidad de probabilidad y sus números cuánticos fijan la energía, la forma y los nodos.',
     controles: [
       { id: 'orb', et: 'Subcapa (n, l)', tipo: 'lista', ini: '2p', ops: SUB.map((s) => [s, s]) },
@@ -71,21 +72,36 @@
       { t: 'Espectro de emisión', p: ['Al bajar de nivel, el átomo emite un fotón con la diferencia de energía. Las líneas que terminan en el mismo nivel forman una serie (Lyman en n = 1, Balmer en n = 2) que converge al límite de ionización. Usar la masa reducida μ = m<sub>e</sub>M/(m<sub>e</sub> + M) en lugar de la masa del electrón corrige la constante de Rydberg en 0,05 % para el hidrógeno.'], ec: 'Δ<i>E</i> = <i>h</i>ν = <i>hc</i>/λ' },
     ],
     supuestos: ['Un solo electrón: para átomos con varios electrones las energías dependen también de l y se estiman con la carga nuclear efectiva (módulo de tabla periódica).', 'Núcleo puntual; se usa la masa reducida en las energías, pero no en la forma de los orbitales.', 'Sin estructura fina, efecto Lamb ni espín-órbita: por eso la energía de ionización calculada del H difiere de la medida en 1 parte en 10⁵.', 'Los orbitales p, d y f se dibujan en su forma real (combinaciones de m<sub>l</sub> = ±|m|), que es la que se usa en química.', 'La nube se sortea con una semilla fija: siempre son los mismos puntos para el mismo orbital.'],
-    preguntas: ['¿Por qué el pico de r²R² del 1s está en a₀ si |ψ|² es máximo en el núcleo?', 'Compara el 2s con el 2p: ¿cuál penetra más cerca del núcleo y qué consecuencia tiene eso en un átomo con varios electrones?', 'Si Z se duplica, ¿cómo cambian la energía y el tamaño del orbital? Compruébalo con He⁺.', '¿Por qué las líneas de una serie se amontonan cerca de su límite?'],
+    preguntas: [
+      ['¿Por qué el pico de <i>r</i>²<i>R</i>² del 1s está en <i>a</i>₀ si |ψ|² es máximo en el núcleo?', '|ψ|² es probabilidad por unidad de volumen. La probabilidad de estar a una distancia r suma todo el volumen de esa capa, que crece como 4πr². En el núcleo ese volumen es cero; lejos, la exponencial lo anula. El producto es máximo en r = a₀ = 52,9 pm.'],
+      ['Compara el 2s con el 2p: ¿cuál penetra más cerca del núcleo y qué consecuencia tiene en un átomo con varios electrones?', 'El 2s: tiene un pico pequeño antes de su nodo y densidad en el propio núcleo, donde el 2p se anula. Por eso el 2s siente más carga nuclear, queda con menos energía que el 2p y se llena primero.'],
+      ['Si Z se duplica, ¿cómo cambian la energía y el tamaño del orbital? Compruébalo con He⁺.', 'La energía va con Z²: se multiplica por cuatro, de −13,6 a −54,4 eV. El tamaño va con 1/Z: el radio medio del 1s baja de 1,5 a 0,75 a₀.'],
+      ['¿Por qué las líneas de una serie se amontonan cerca de su límite?', 'Porque los niveles se juntan: E = −13,6/n². Entre n = 10 y n = 11 casi no hay diferencia, así que los saltos desde niveles altos tienen casi la misma energía que la ionización. El límite de Balmer está cerca de 365 nm.'],
+    ],
+    quiz: [
+      ['El orbital 3p tiene, entre radiales y angulares,', ['2 nodos', '1 nodo', '3 nodos', '0 nodos'], 'En total son n − 1 = 2: uno radial (n − l − 1) y uno angular (l).'],
+      ['¿Cuál conjunto de números cuánticos es imposible?', ['n = 2, l = 2, m = 0', 'n = 3, l = 2, m = −1', 'n = 4, l = 0, m = 0', 'n = 2, l = 1, m = 1'], 'l va de 0 a n − 1: con n = 2 solo puede ser 0 o 1. No existe un orbital 2d.'],
+      ['En el átomo de hidrógeno, el 3s, el 3p y el 3d tienen', ['la misma energía', 'energías que crecen en ese orden', 'el mismo tamaño y la misma forma', 'el mismo número de nodos radiales'], 'Con un solo electrón la energía depende solo de n. Con varios electrones, el apantallamiento separa las subcapas.'],
+      ['La línea roja del hidrógeno, de 656 nm, sale del salto', ['de n = 3 a n = 2', 'de n = 2 a n = 1', 'de n = 4 a n = 2', 'de n = 2 a n = 3'], 'ΔE = 13,6 × (1/4 − 1/9) = 1,89 eV. El salto 2 → 1 es ultravioleta y el 2 → 3 absorbe luz.'],
+      ['|ψ|² en un punto indica', ['la densidad de probabilidad de hallar ahí el electrón', 'la trayectoria que sigue el electrón al pasar por ahí', 'la energía que tiene el electrón en ese punto', 'la carga nuclear que siente el electrón en ese punto'], 'La mecánica cuántica no da trayectorias. |ψ|² por un volumen pequeño es la probabilidad de encontrarlo en ese volumen.'],
+    ],
+    resuelto: () => { const x = Q.transicion(4, 2); return { q: 'Calcula la longitud de onda del fotón que emite el hidrógeno al pasar de n = 4 a n = 2 y di si se ve.', pasos: [
+      ['Energía de cada nivel', '', '<i>E</i><sub>4</sub> = −13,606/16 = −0,850 eV;   <i>E</i><sub>2</sub> = −13,606/4 = −3,401 eV'], ['Energía del fotón', 'Es la diferencia entre los dos niveles.', `Δ<i>E</i> = −0,850 − (−3,401) = ${num(x.dE, 3)} eV`], ['Longitud de onda', 'Con <i>hc</i> = 1.239,84 eV·nm:', `<i>λ</i> = 1.239,84 ÷ ${num(x.dE, 3)} = ${num(x.lambda, 0)} nm`],
+    ], r: `${num(x.lambda, 0)} nm, luz azul verdosa: es la segunda línea de la serie de Balmer y se ve a simple vista en una lámpara de hidrógeno.` }; },
     fuentes: ['atkins', 'levine', 'chang', 'nist', 'codata'],
     escena: {
-      cam: { az: 0.6, pol: 1.2, dist: 10, y: 0.3 },
-      crear(T3, g) { const o = { T: T3, g, nube: null, k: '' }; o.nucleo = T3.esfera(0.09, '#F2CF3B', { emis: 0.6 }); g.add(o.nucleo); o.et = T3.etiqueta('2p', { alto: 0.42 }); o.et.position.set(0, 2.75, 0); g.add(o.et); return o; },
+      cam: { az: 0.6, pol: 1.2, dist: 9.6, y: 0.2 },
+      crear(T3, g) { const o = { T: T3, g, nube: null, k: '' }; o.nucleo = T3.esfera(0.07, '#F2CF3B', { emis: 0.9 }); g.add(o.nucleo); o.et = T3.etiqueta('2p', { alto: 0.46, fondo: true }); o.et.position.set(0, 2.75, 0); g.add(o.et); const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), q = x.createRadialGradient(16, 16, 1, 16, 16, 15); q.addColorStop(0, '#fff'); q.addColorStop(0.5, 'rgba(255,255,255,.75)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, 32, 32); o.punto = new THREE.CanvasTexture(c); o.eje = new THREE.Group(); [[[0, -2.5, 0], [0, 2.4, 0], 'z'], [[-2.6, 0, 0], [2.6, 0, 0], 'x'], [[0, 0, -2.6], [0, 0, 2.6], 'y']].forEach(([a, b, t]) => { o.eje.add(T3.barra(a, b, 0.006, '#7FA6B1', { op: 0.55 })); const e = T3.etiqueta(t, { alto: 0.26, color: '#A3C9D1' }); e.position.set(...b.map((v) => v * 1.06)); if (t !== 'z') o.eje.add(e); }); g.add(o.eje); return o; },
       actualizar(o, r) {
-        const k = `${r.n}${r.l}${r.m}${r.Z}`; o.et.texto(F.plano(r.nombre).replace(/^[spdf]/, r.n + '$&').replace('z2', 'z²').replace('x2−y2', 'x²−y²'));
+        const k = `${r.n}${r.l}${r.m}${r.Z}`; o.et.texto(F.plano(r.nombre).replace(/^[spdf]/, r.n + '$&').replace('z2', 'z²').replace('x2−y2', 'x²−y²').replace(/^(\dp)([xyz])$/, '$1 ($2)'));
         if (o.k === k) return; o.k = k; if (o.nube) { o.g.remove(o.nube); o.nube.geometry.dispose(); o.nube.material.dispose(); }
-        const nb = Q.nubeOrbital(r.n, r.l, r.m, r.Z, 9000), s = 2.3 / nb.r90, pos = nb.pos.map((v) => v * s), c = new Float32Array(nb.signo.length * 3), az = T3col('#58B4F0'), ro = T3col('#FF5C9A');
+        const nb = Q.nubeOrbital(r.n, r.l, r.m, r.Z, 15000), s = 2.3 / nb.r90, pos = nb.pos.map((v) => v * s), c = new Float32Array(nb.signo.length * 3), az = T3col('#58B4F0'), ro = T3col('#FF5C9A');
         nb.signo.forEach((v, i) => c.set(v > 0 ? az : ro, 3 * i));
         const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
-        o.nube = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.055, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false })); o.g.add(o.nube);
+        o.nube = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.092, map: o.punto, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, fog: false })); o.g.add(o.nube);
         function T3col(h) { const x = new THREE.Color(h).convertSRGBToLinear(); return [x.r, x.g, x.b]; }
       },
-      animar(o, t, dt) { if (o.nube) o.nube.rotation.y += dt * 0.12; },
+      animar(o, t, dt) { if (o.nube) { o.nube.rotation.y += dt * 0.12; o.eje.rotation.y = o.nube.rotation.y; } },
     },
   });
 })();

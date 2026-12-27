@@ -4,7 +4,8 @@
   const SAL = Object.keys(D.KPS), ionTxt = (i) => T(i), io = (s) => Object.entries(D.KPS[s][1]);
   const COLOR = { AgCl: '#F4F6F7', AgBr: '#F3EBC4', AgI: '#F2E07A', Ag2CrO4: '#B3402A', PbI2: '#F2CF3B', 'Fe(OH)3': '#C9783A', 'Fe(OH)2': '#BFD9A8', 'Ni(OH)2': '#8DD39B', 'Cd(OH)2': '#F1EDE4' };
   QUIM.modulo({
-    id: 'ksp', grupo: 'general', unidad: 'U6', orden: 9.7, corto: 'Solubilidad y Kps', titulo: 'Equilibrio de solubilidad: Kps, ion común y precipitación',
+    id: 'ksp', sim: 'Kps', grupo: 'general', unidad: 'U6', orden: 9.7, corto: 'Solubilidad y Kps', titulo: 'Equilibrio de solubilidad: Kps, ion común y precipitación',
+    claves: 'producto de solubilidad precipitación ion común saturación sal poco soluble yeso cloruro de plata actividad mohr',
     idea: 'Un sólido iónico poco soluble se disuelve hasta que el producto de las actividades de sus iones iguala al Kps; cualquier ion que ya esté en la disolución desplaza ese equilibrio.',
     controles: [
       { id: 'sal', et: 'Sal poco soluble', tipo: 'lista', ini: 'AgCl', ops: SAL.map((s) => [s, `${T(s)} (Kps = ${util(D.KPS[s][0])})`]) },
@@ -66,13 +67,38 @@
       { t: 'Solubilidad en el tratamiento de agua', p: ['El ablandamiento con cal precipita CaCO₃ y Mg(OH)₂; la remoción de hierro precipita Fe(OH)₃; el exceso de fluoruro se controla con la solubilidad del CaF₂; los metales pesados de los efluentes se precipitan como hidróxidos. Las incrustaciones de yeso (CaSO₄·2H₂O) y carbonato son el mismo equilibrio cuando no se quiere que ocurra.'] },
     ],
     supuestos: ['Kps a 25 °C del CRC Handbook. Sin la casilla de actividad, actividades iguales a las concentraciones.', 'No se consideran pares iónicos, complejos ni hidrólisis de los iones: para hidróxidos y carbonatos la solubilidad real depende del pH y es mayor (ver módulos de metales y de dureza).', 'En la mezcla se suponen volúmenes iguales y que precipita hasta alcanzar el equilibrio, sin sobresaturación metaestable.', 'La fuerza iónica con actividad se estima con los iones de la propia sal y del ion común.'],
-    preguntas: ['Ordena AgCl, Ag₂CrO₄ y AgI por solubilidad molar. ¿Coincide con el orden de sus Kps?', '¿Por qué el AgCl es más soluble en NaNO₃ 0,1 M que en agua pura, pero mucho menos en NaCl 0,1 M?', 'En el método de Mohr, ¿qué [Ag⁺] hace aparecer el Ag₂CrO₄ si el cromato está a 5·10⁻³ M, y cuánto cloruro queda sin precipitar en ese momento?', 'El yeso se disuelve en agua de pozo con 200 mg/L de sulfato. ¿Cuánto calcio puede haber antes de que precipite?'],
+    preguntas: [
+      ['Ordena AgCl, Ag₂CrO₄ y AgI por solubilidad molar. ¿Coincide con el orden de sus Kps?', 'Solubilidad: Ag₂CrO₄ 6,5·10⁻⁵ > AgCl 1,3·10⁻⁵ > AgI 9,2·10⁻⁹ mol/L. No coincide: por Kps, el AgCl (1,8·10⁻¹⁰) queda por encima del Ag₂CrO₄ (1,1·10⁻¹²). Los Kps solo se comparan entre sales con la misma proporción de iones.'],
+      ['¿Por qué el AgCl es más soluble en NaNO₃ 0,1 mol/L que en agua pura, pero mucho menos en NaCl 0,1 mol/L?', 'El NaNO₃ no comparte iones: sube la fuerza iónica, baja los coeficientes de actividad y la solubilidad crece un 28 %, hasta 1,7·10⁻⁵. El NaCl aporta Cl⁻ y la reduce a 2,9·10⁻⁹ mol/L, casi seis mil veces menos.'],
+      ['En el método de Mohr, ¿qué [Ag⁺] hace aparecer el Ag₂CrO₄ si el cromato está a 5·10⁻³ mol/L, y cuánto cloruro queda sin precipitar?', '[Ag⁺] = √(1,12·10⁻¹² ÷ 5·10⁻³) = 1,5·10⁻⁵ mol/L. El cloruro que queda es 1,77·10⁻¹⁰ ÷ 1,5·10⁻⁵ = 1,2·10⁻⁵ mol/L, 0,4 mg/L: el rojo aparece justo cuando el cloruro se acabó.'],
+      ['El yeso se disuelve en agua de pozo con 200 mg/L de sulfato. ¿Cuánto calcio puede haber antes de que precipite?', 'El sulfato está a 2,08·10⁻³ mol/L. Sin corregir por actividad, [Ca²⁺] = 3,14·10⁻⁵ ÷ 2,08·10⁻³ = 0,0151 mol/L, unos 600 mg/L; con actividades cabe bastante más. En un pozo común el yeso no precipita.'],
+    ],
+    quiz: [
+      ['Si el producto de las concentraciones es mayor que el Kps', ['se forma precipitado', 'se disuelve más sólido', 'la solución está insaturada', 'el Kps aumenta hasta igualarlo'], 'La solución está sobresaturada y pierde iones hasta volver al Kps.'],
+      ['El Kps del Mg(OH)₂ se escribe', ['[Mg²⁺][OH⁻]²', '[Mg²⁺][OH⁻]', '[Mg²⁺][2 OH⁻]²', '[Mg²⁺]²[OH⁻]'], 'Cada concentración va elevada a su coeficiente. El sólido no aparece.'],
+      ['Al agregar Na₂SO₄ a una solución saturada de BaSO₄', ['precipita más BaSO₄', 'se disuelve más BaSO₄', 'el Kps disminuye', 'no pasa nada'], 'Es el efecto del ion común: más sulfato, menos bario disuelto.'],
+      ['El CaCO₃ se disuelve mejor en agua ácida porque', ['el H⁺ consume el CO₃²⁻', 'el H⁺ aumenta el Kps', 'el calcio se reduce', 'el agua ácida pesa menos'], 'Al bajar el carbonato, el producto iónico queda por debajo del Kps y se disuelve más sólido.'],
+      ['El Kps del AgCl es 1,8·10⁻¹⁰. Su solubilidad en agua pura es', ['1,3·10⁻⁵ mol/L', '1,8·10⁻¹⁰ mol/L', '9,0·10⁻¹¹ mol/L', '3,6·10⁻¹⁰ mol/L'], 'S² = Kps, así que S es la raíz cuadrada.'],
+    ],
+    resuelto: () => { const K = D.KPS.PbSO4[0], s = (-0.0005 + Math.sqrt(0.0005 ** 2 + 4 * K)) / 2; return { q: `Se mezclan 100 mL de Pb(NO₃)₂ 0,0030 mol/L con 100 mL de Na₂SO₄ 0,0040 mol/L. ¿Precipita PbSO₄ (Kps = ${util(K)})? ¿Cuánto plomo queda disuelto?`, pasos: [
+      ['Diluir', 'El volumen se duplica.', '[Pb²⁺] = 0,0015;   [SO₄²⁻] = 0,0020 mol/L'], ['Comparar con el Kps', '', `0,0015 × 0,0020 = 3,0·10⁻⁶ > ${util(K)}: precipita`], ['Hacer reaccionar todo', 'Se gasta el plomo y sobra sulfato.', '[SO₄²⁻] = 0,0020 − 0,0015 = 0,0005 mol/L'], ['Redisolver un poco', 'Sea s la solubilidad en ese sulfato.', `<i>s</i>(0,0005 + <i>s</i>) = ${util(K)} → <i>s</i> = ${util(s)} mol/L`], ['Pasar a mg/L', '', `${util(s)} × 207.200 = ${num(s * 207200, 1)} mg/L`],
+    ], r: `Precipita el ${num(100 * (1 - s / 0.0015), 0)} % del plomo y quedan ${num(s * 207200, 1)} mg/L, mil veces el límite de 0,01 mg/L para agua potable: con sulfato no alcanza.` }; },
+    practica: {
+      titulo: 'Kps del hidróxido de calcio', objetivo: 'Hallar el producto de solubilidad del Ca(OH)₂ titulando agua de cal saturada, y ver el efecto de la actividad.',
+      materiales: ['Ca(OH)₂ sólido, 2 g', 'Agua hervida y fría, 250 mL', 'HCl 0,100 mol/L normalizado', 'Azul de bromotimol o fenolftaleína', 'Bureta, pipeta de 25 mL, embudo y papel de filtro'],
+      seguridad: ['La cal irrita la piel, los ojos y los pulmones: gafas, guantes y sin levantar polvo.', 'El HCl 0,1 mol/L irrita los ojos.', 'Los residuos neutralizados van al desagüe.'],
+      pasos: ['Agita 2 g de Ca(OH)₂ con 250 mL de agua hervida durante 10 minutos, en frasco tapado. Debe quedar sólido sin disolver.', 'Deja reposar, mide la temperatura y filtra rápido a un frasco seco.', 'Titula 25,00 mL del filtrado con HCl hasta el cambio de color.', 'Repite tres veces.', 'Prepara otra solución saturada en CaCl₂ 0,1 mol/L y titula: compara.'],
+      registro: { cols: ['Ensayo', 'Disolvente', 'HCl gastado (mL)', '[OH⁻] (mol/L)'], filas: [['1', 'agua'], ['2', 'agua'], ['3', 'agua'], ['4', 'CaCl₂ 0,1 mol/L']] },
+      calculo: { campos: [['V', 'Volumen de muestra', 'mL', 25], ['C', 'Concentración del HCl', 'mol/L', 0.1], ['v', 'HCl gastado', 'mL', 10]], formula: '<i>K</i><sub>ps</sub> = [Ca²⁺][OH⁻]² = ½[OH⁻]³', f(v) { const o = (v.C * v.v) / v.V; if (!(o > 0)) throw new Error('Los volúmenes y la concentración deben ser mayores que cero.'); const ca = o / 2, I = (4 * ca + o) / 2, k = ca * o * o, g = Q.gamma(2, Math.min(I, 0.5)) * Q.gamma(1, Math.min(I, 0.5)) ** 2; return [['[OH⁻]', o, 'mol/L', { cifras: 3 }], ['Solubilidad del Ca(OH)₂', ca * 74.093, 'g/L', { d: 2 }], ['Kps con concentraciones', util(k), ''], ['Fuerza iónica', I, 'mol/L', { cifras: 2 }], ['Kps con actividades (Davies)', util(k * g), '', { nota: 'valor de tabla: 5,0·10⁻⁶' }]]; } },
+      analisis: ['¿Por qué el Kps con concentraciones sale varias veces mayor que el de tabla?', 'Parte del calcio forma CaOH⁺. ¿Hacia dónde corre eso el resultado?', '¿Qué pasó con la solubilidad en CaCl₂? Explícalo con el ion común.'],
+      errores: ['Dejar el agua de cal al aire: toma CO₂ y se enturbia con CaCO₃.', 'Filtrar con sólido fino que pasa al filtrado.'], fuentes: ['harris', 'crc'],
+    },
     fuentes: ['chang', 'harris', 'crc', 'davies', 'snoeyink'],
     escena: {
-      cam: { az: 0.55, pol: 1.15, dist: 7.8, y: 1.2 },
-      crear(T3, g) { const o = { T: T3, g }; o.v = T3.vaso({ r: 1.25, h: 2.4, color: '#DDEFF5', op: 0.35 }); o.v.nivel(0.82); g.add(o.v.g); o.sol = T3.cilindro(1.18, 1.18, 0.2, '#F4F6F7', { rug: 0.9, propio: true }); o.sol.position.y = 0.1; g.add(o.sol); o.a = T3.enjambre({ n: 110, r: 0.06, color: '#C9D2DA', cil: { r: 1.1, h: 1.7 }, y0: 0.25, vel: 0.5 }); o.b = T3.enjambre({ n: 110, r: 0.07, color: '#4CC36A', cil: { r: 1.1, h: 1.7 }, y0: 0.25, vel: 0.5 }); g.add(o.a.obj, o.b.obj); return o; },
-      actualizar(o, r, p) { const k = Math.max(0, Math.min(1, (Math.log10(r.s) + 9) / 8)); o.a.meta(4 + 100 * k * Math.min(1, r.nc / 2 + 0.5)); o.b.meta(4 + 100 * k * Math.min(1, r.na / 2 + 0.5)); o.sol.material.color.copy(o.T.col(COLOR[p.sal] || '#F4F6F7')); o.sol.scale.y = 0.8 + (r.prec ? 1.4 : 0.4); },
-      animar(o, t, dt) { o.a.mover(dt); o.b.mover(dt); },
+      cam: { az: 0.5, pol: 1.17, dist: 8.2, y: 1.25 },
+      crear(T3, g) { const o = { T: T3, g }; o.v = T3.vaso({ r: 1.25, h: 2.5, color: '#CFE9F2', op: 0.32 }); o.v.nivel(0.82); g.add(o.v.g); o.sol = T3.lecho({ r: 1.17, color: '#F4F6F7', h: 0.2, rizo: 0.5, rug: 0.85 }); o.sol.position.y = 0.05; g.add(o.sol); o.cr = T3.enjambre({ n: 90, r: 0.045, color: '#F4F6F7', cil: { r: 1.08, h: 0.9 }, y0: 0.2, vel: 0.12, forma: 'cristal', rug: 0.35 }); o.a = T3.enjambre({ n: 110, r: 0.05, color: '#C9D2DA', cil: { r: 1.1, h: 1.7 }, y0: 0.25, vel: 0.5 }); o.b = T3.enjambre({ n: 110, r: 0.058, color: '#4CC36A', cil: { r: 1.1, h: 1.7 }, y0: 0.25, vel: 0.5 }); g.add(o.a.obj, o.b.obj, o.cr.obj); return o; },
+      actualizar(o, r, p) { const k = Math.max(0, Math.min(1, (Math.log10(r.s) + 9) / 8)), c = COLOR[p.sal] || '#F4F6F7'; o.a.meta(4 + 100 * k * Math.min(1, r.nc / 2 + 0.5)); o.b.meta(4 + 100 * k * Math.min(1, r.na / 2 + 0.5)); o.sol.material.color.copy(o.T.col(c)); o.cr.color(c).meta(r.prec ? 85 : 18); o.sol.alto(0.1 + (r.prec ? 0.28 : 0.06)); },
+      animar(o, t, dt) { o.a.mover(dt); o.b.mover(dt); o.cr.mover(dt, (P, U, a) => { U[a + 1] -= 0.05; }); },
     },
   });
 })();

@@ -6,7 +6,8 @@
   const M = ['HCl', 'CH3COOH', 'H2SO4', 'H3PO4', 'NH4+', 'NaOH', 'NH3', 'NaHCO3', 'Na2CO3'], dato = (k) => D.ACIDOS[k] || D.BASES[k];
   const colorInd = (id, pH) => { const i = IN[id]; return [QUIM.mezcla ? QUIM.mezcla(i.acido, i.base, Math.max(0, Math.min(1, (pH - i.min) / (i.max - i.min)))) : i.acido, (pH - i.min) / (i.max - i.min)]; };
   QUIM.modulo({
-    id: 'titulacion', grupo: 'general', unidad: 'U6', orden: 8, corto: 'pH y titulación', titulo: 'pH y titulación',
+    id: 'titulacion', sim: 'pH', grupo: 'general', unidad: 'U6', orden: 8, corto: 'pH y titulación', titulo: 'pH y titulación',
+    claves: 'titulación neutralización volumetría indicador fenolftaleína punto de equivalencia curva bureta ácido base henderson hasselbalch',
     idea: 'El pH sale de resolver juntos los equilibrios ácido-base, el balance de masa y el balance de carga. En una titulación el pH cambia poco donde hay amortiguación y salta cerca del punto de equivalencia, donde los moles de titulante igualan a los del analito; el indicador debe virar dentro de ese salto.',
     controles: [
       { id: 's', et: 'Muestra en el matraz', tipo: 'lista', ini: 'CH3COOH', ops: M.map((k) => [k, `${T(dato(k).f)}, ${dato(k).nombre}`]) },
@@ -60,13 +61,38 @@
       { t: 'Indicadores y alcalinidad', p: ['Un indicador es un ácido débil cuyas dos formas tienen colores distintos; vira en un intervalo de unas dos unidades alrededor de su pK<sub>In</sub>, que debe caer dentro del salto de pH. La fenolftaleína (8,2 a 10) sirve para ácidos débiles y el anaranjado de metilo (3,1 a 4,4) para bases débiles. En el análisis de aguas la alcalinidad se titula con ácido hasta pH 8,3 y 4,5 (Standard Methods 2320 B).'] },
     ],
     supuestos: ['Actividades iguales a concentraciones (fuerza iónica baja).', 'pK<sub>a</sub> a 25 °C de tablas (Harris) y K<sub>w</sub> = 1,0·10⁻¹⁴.', 'Volúmenes aditivos y titulante libre de carbonato.', 'Ácidos y bases fuertes totalmente disociados; el H₂SO₄ con su segunda constante.'],
-    preguntas: ['¿Por qué el pH en la equivalencia del ácido acético con NaOH es mayor que 7?', '¿Qué indicador elegirías para titular amoníaco con HCl y por qué?', 'Demuestra que en la semiequivalencia de un ácido débil pH = pKa.', 'Al titular H₃PO₄ con NaOH se ven dos saltos claros y no tres. ¿Por qué?'],
+    preguntas: [
+      ['¿Por qué el pH en la equivalencia del ácido acético con NaOH es mayor que 7?', 'Porque ya no queda ácido: hay acetato, una base débil que toma protones del agua, CH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻. Con 0,05 mol/L de acetato el pH es 8,73.'],
+      ['¿Qué indicador elegirías para titular amoníaco con HCl y por qué?', 'Rojo de metilo (4,4 a 6,2). En la equivalencia queda NH₄⁺ 0,05 mol/L y el pH es 5,28, dentro de su intervalo. La fenolftaleína se decoloraría mucho antes, con amoníaco todavía sin neutralizar.'],
+      ['Demuestra que en la semiequivalencia de un ácido débil pH = pKa.', 'Con la mitad del ácido neutralizado, [HA] = [A⁻]. En <i>K</i><sub>a</sub> = [H⁺][A⁻]/[HA] se cancelan y queda [H⁺] = <i>K</i><sub>a</sub>. Es una forma rápida de medir un pKa con la curva.'],
+      ['Al titular H₃PO₄ con NaOH se ven dos saltos claros y no tres. ¿Por qué?', 'El tercer protón tiene pKa 12,3, casi tan débil como el agua. Al agregar NaOH, el OH⁻ se acumula en lugar de reaccionar por completo, y el pH ya es tan alto que no hay salto que ver.'],
+    ],
+    quiz: [
+      ['En la mitad de la titulación de un ácido débil', ['pH = pKa', 'pH = 7', 'pH = pKa/2', 'pH = 14 − pKa'], 'Hay tanto ácido como base conjugada, y el logaritmo de su razón es cero.'],
+      ['El indicador se elige para que', ['vire dentro del salto de pH', 'vire en pH 7', 'tenga el mismo pKa que el ácido', 'cambie de color varias veces'], 'El salto está centrado en la equivalencia, que solo cae en 7 con ácido y base fuertes.'],
+      ['20 mL de HCl gastan 25 mL de NaOH 0,08 mol/L. El HCl es', ['0,10 mol/L', '0,064 mol/L', '0,08 mol/L', '0,125 mol/L'], '25 × 0,08 ÷ 20 = 0,10 mol/L.'],
+      ['Titular un ácido débil con una base débil da mal resultado porque', ['el salto de pH es muy pequeño', 'no reaccionan entre sí', 'el pH no cambia', 'siempre se forma un sólido'], 'Los dos lados de la curva quedan amortiguados y ningún indicador vira de golpe.'],
+      ['Un agua de pH 3 tiene, frente a una de pH 5, una concentración de H⁺', ['100 veces mayor', '2 veces mayor', '20 veces mayor', '100 veces menor'], 'Cada unidad de pH es un factor de diez.'],
+    ],
+    resuelto: () => { const f = (v) => Q.pHtitulacion('CH3COOH', 0.1, 25, 0.1, v), Ka = 10 ** -D.ACIDOS.CH3COOH.pKa[0], x = Math.sqrt((1e-14 / Ka) * 0.05); return { q: 'Se titulan 25,0 mL de ácido acético 0,100 mol/L (pKa = 4,76) con NaOH 0,100 mol/L. Halla el pH con 0; 10,0; 25,0 y 30,0 mL agregados.', pasos: [
+      ['Al comenzar', 'Solo hay ácido débil.', `[H⁺] ≈ √(1,74·10⁻⁵ × 0,100) = 1,32·10⁻³ → pH ${num(f(0), 2)}`], ['Con 10,0 mL', 'Reaccionan 1,00 mmol; quedan 1,50 mmol de ácido y hay 1,00 mmol de acetato.', `pH = 4,76 + log(1,00/1,50) = ${num(f(10), 2)}`], ['Con 25,0 mL', 'Equivalencia: 2,50 mmol de acetato en 50 mL, es decir, 0,0500 mol/L.', `[OH⁻] = √(5,75·10⁻¹⁰ × 0,0500) = ${util(x)} → pH ${num(f(25), 2)}`], ['Con 30,0 mL', 'Sobran 0,50 mmol de NaOH en 55 mL.', `[OH⁻] = 0,50/55 = 9,1·10⁻³ → pH ${num(f(30), 2)}`],
+    ], r: `pH ${num(f(0), 2)}; ${num(f(10), 2)}; ${num(f(25), 2)} y ${num(f(30), 2)}. Entre 24,9 y 25,1 mL el pH salta de ${num(f(24.9), 1)} a ${num(f(25.1), 1)}: la fenolftaleína sirve.` }; },
+    practica: {
+      titulo: 'Acidez del vinagre', objetivo: 'Determinar el porcentaje de ácido acético de un vinagre comercial por titulación con NaOH.',
+      materiales: ['Vinagre blanco', 'NaOH 0,100 mol/L normalizado', 'Fenolftaleína', 'Balón aforado de 100 mL, pipetas de 10 mL y bureta de 25 o 50 mL', 'Tres erlenmeyer de 125 mL'],
+      seguridad: ['El NaOH irrita la piel y los ojos: gafas y guantes.', 'Llena la bureta por debajo de la altura de los ojos.', 'Los residuos neutros van al desagüe con agua.'],
+      pasos: ['Pasa 10,00 mL de vinagre al balón y completa a 100 mL con agua hervida y fría.', 'Toma 10,00 mL de esa dilución, agrega 25 mL de agua y tres gotas de fenolftaleína.', 'Purga la bureta con NaOH, llénala y anota la lectura inicial.', 'Agrega la base agitando; cerca del final, gota a gota, hasta un rosado pálido que dure 30 segundos.', 'Repite hasta tener tres volúmenes que difieran menos de 0,1 mL.'],
+      registro: { cols: ['Ensayo', 'Lectura inicial (mL)', 'Lectura final (mL)', 'Volumen gastado (mL)'], filas: [['1'], ['2'], ['3']] },
+      calculo: { campos: [['V', 'NaOH gastado', 'mL', 8.3], ['C', 'Concentración del NaOH', 'mol/L', 0.1], ['a', 'Volumen titulado', 'mL', 10], ['f', 'Factor de dilución', '', 10], ['e', 'Acidez según la etiqueta', '%', 5]], formula: '<i>C</i> = <i>V·C</i><sub>NaOH</sub>·<i>f</i>/<i>V</i><sub>a</sub>;   % = <i>C</i>·60,05/10', f(v) { const c = (v.V * v.C * v.f) / v.a; if (!(v.a > 0) || !(c > 0)) throw new Error('Los volúmenes y la concentración deben ser mayores que cero.'); const p = (c * 60.052) / 10; return [['Ácido acético en el vinagre', c, 'mol/L', { d: 3 }], ['Acidez', p, 'g en 100 mL', { principal: 1, d: 2 }], ['Diferencia con la etiqueta', (100 * (p - v.e)) / v.e, '%', { d: 1 }]]; } },
+      analisis: ['¿Por qué el agua se hierve antes de diluir?', '¿Cambia el volumen gastado si agregas 50 mL de agua al erlenmeyer en vez de 25?', '¿Qué error se comete si se usa rojo de metilo?'],
+      errores: ['Dejar una burbuja en la punta de la bureta.', 'Pasarse del punto final: un rosado fuerte ya es exceso.'], fuentes: ['harris', 'chang'],
+    },
     fuentes: ['harris', 'chang', 'brown', 'snoeyink', 'standard'],
     escena: {
-      cam: { az: 0.5, pol: 1.22, dist: 14.2, y: 2.9 },
-      crear(T3, g) { const o = { T: T3, b: T3.bureta({ y: 2.95, h: 3.1 }), m: T3.matraz({ r: 1.25, op: 0.6 }) }; g.add(o.b.g, o.m.g); o.gota = T3.esfera(0.075, '#BFE3F2', { op: 0.9 }); g.add(o.gota); o.giro = T3.barra([-0.32, 0.1, 0], [0.32, 0.1, 0], 0.07, '#FFFFFF'); g.add(o.giro); const pl = T3.caja(3.1, 0.16, 2.9, '#1C4452', { rug: 0.5 }); pl.position.y = -0.09; g.add(pl); o.et = T3.etiqueta('', { alto: 0.55 }); o.et.position.set(2.05, 1.5, 0); g.add(o.et); return o; },
-      actualizar(o, r, p) { o.b.nivel(1 - p.V / 62); o.m.nivel(0.28 + 0.72 * Math.min(1, (p.Va + p.V) / 160)); const [c, k] = colorInd(p.ind, r.pH), claro = p.ind === 'fenolftaleina' && k < 0.02; o.m.tinte(claro ? '#8FCBE0' : c, claro ? 0.36 : 0.74); o.et.texto('pH ' + num(r.pH, 1)); },
-      animar(o, t) { const k = (t * 0.9) % 1, y0 = 3.05, y1 = o.m.alto; o.gota.position.y = y0 - (y0 - y1) * k * k; o.gota.visible = k < 0.97; o.giro.rotation.y = t * 7; },
+      cam: { az: 0.36, pol: 1.3, dist: 14.2, y: 3.2, ancho: 6.8 },
+      crear(T3, g) { const o = { T: T3, k: T3.titulador(g, { cap: 50, medidor: 'pH-metro' }) }; g.position.x = -0.6; return o; },
+      actualizar(o, r, p) { const { b, v, m } = o.k; b.volumen(Math.min(50, p.V)); v.nivel(0.28 + 0.72 * Math.min(1, (p.Va + p.V) / 160)); const [c, k] = colorInd(p.ind, r.pH), claro = p.ind === 'fenolftaleina' && k < 0.02; v.tinte(claro ? '#8FCBE0' : c, claro ? 0.36 : 0.74); m.texto(num(r.pH, 2), 'pH'); },
+      animar(o, t) { o.k.animar(t); },
     },
   });
 })();

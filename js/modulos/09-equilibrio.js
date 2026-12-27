@@ -9,7 +9,8 @@
   };
   const CAMBIO = [['no', 'Ninguno'], ['reactivo', 'Agregar reactivo'], ['producto', 'Retirar la mitad del producto'], ['volumen', 'Reducir el volumen a la mitad'], ['calor', 'Calentar 40 °C']];
   QUIM.modulo({
-    id: 'equilibrio', grupo: 'general', unidad: 'U6', orden: 9, corto: 'Equilibrio químico', titulo: 'Equilibrio y principio de Le Châtelier',
+    id: 'equilibrio', sim: 'K', grupo: 'general', unidad: 'U6', orden: 9, corto: 'Equilibrio químico', titulo: 'Equilibrio y principio de Le Châtelier',
+    claves: 'equilibrio químico le chatelier cociente de reacción kc kp van’t hoff constante desplazamiento temperatura presión',
     idea: 'En el equilibrio las velocidades directa e inversa se igualan y el cociente de reacción Q alcanza la constante K. Si se perturba el sistema, Q se aleja de K y la reacción avanza en el sentido que reduce esa diferencia (Le Châtelier); solo la temperatura cambia el valor de K, según la ecuación de van ’t Hoff.',
     controles: [
       { id: 'rx', et: 'Reacción', tipo: 'lista', ini: 'no2', ops: Object.entries(RX).map(([k, v]) => [k, v.n]), al: (p) => ({ a: RX[p.rx].ini[0], b: RX[p.rx].ini[1] || 0, c: 0 }) },
@@ -57,16 +58,45 @@
       { t: 'Equilibrios en las aguas naturales', p: ['La disolución del CO₂, el sistema carbonato, la solubilidad de minerales, la formación de complejos y la adsorción se describen con constantes de equilibrio. Sin embargo, muchas aguas no están en equilibrio porque algunas reacciones son lentas: un agua subterránea anóxica conserva Fe²⁺ durante años, y el agua de mar está sobresaturada en calcita.'] },
     ],
     supuestos: ['Gases ideales: actividades iguales a concentraciones molares o a presiones parciales.', 'ΔH° constante en el intervalo de temperatura (van ’t Hoff integrada).', 'Constantes de referencia de Chang: N₂O₄ a 25 °C, NH₃ a 400 °C y HI a 430 °C.', 'El nuevo equilibrio se obtiene resolviendo Q = K para el avance de la reacción.'],
-    preguntas: ['¿Por qué un catalizador no desplaza el equilibrio pero permite operar a menor temperatura?', 'Al comprimir una mezcla de N₂O₄ y NO₂ el color se oscurece y luego se aclara un poco. Explica los dos cambios.', 'Deduce Kp = Kc(RT)^Δn a partir de la ecuación de los gases ideales.', 'Da un ejemplo de un agua natural que no esté en equilibrio químico y explica por qué.'],
+    preguntas: [
+      ['¿Por qué un catalizador no desplaza el equilibrio pero permite operar a menor temperatura?', 'Acelera por igual la reacción directa y la inversa: se llega antes al mismo estado. Si la reacción es exotérmica, como la del amoníaco, trabajar a menor temperatura deja un K mayor sin perder velocidad.'],
+      ['Al comprimir una mezcla de N₂O₄ y NO₂ el color se oscurece y luego se aclara un poco. Explica los dos cambios.', 'Primero hay más NO₂ por litro y se ve más oscuro. Después el sistema reduce el número de moléculas: parte del NO₂ pasa a N₂O₄, que no tiene color. Al final queda más oscuro que al comienzo y más claro que justo después de comprimir.'],
+      ['Deduce Kp = Kc(RT)^Δn a partir de la ecuación de los gases ideales.', 'Para cada gas p = cRT. Al reemplazar en el cociente de presiones, cada RT queda elevado a su coeficiente: positivo en productos y negativo en reactivos. La suma de esos exponentes es Δn. Si Δn = 0, Kp = Kc.'],
+      ['Da un ejemplo de un agua natural que no esté en equilibrio químico y explica por qué.', 'Una laguna con algas al mediodía: gastan CO₂ más rápido de lo que entra del aire, y el pH pasa de 9. O un agua de pozo recién bombeada con Fe²⁺: con oxígeno debería oxidarse, pero tarda minutos u horas. La velocidad manda.'],
+    ],
+    quiz: [
+      ['En el equilibrio químico', ['las velocidades directa e inversa son iguales', 'hay la misma cantidad de reactivos y de productos', 'la reacción se detiene', 'K vale 1'], 'Es dinámico: las dos reacciones siguen y sus efectos se compensan.'],
+      ['En una reacción exotérmica, al subir la temperatura', ['K disminuye', 'K aumenta', 'K no cambia', 'K se vuelve negativa'], 'El calor se comporta como un producto: agregarlo devuelve la reacción.'],
+      ['N₂O₄(g) ⇌ 2 NO₂(g). Al duplicar el volumen del recipiente', ['aumentan los moles de NO₂', 'aumentan los moles de N₂O₄', 'no cambia nada', 'K se duplica'], 'Al bajar la presión el sistema va hacia donde hay más moléculas de gas.'],
+      ['Si Q < K, la reacción neta', ['avanza hacia los productos', 'avanza hacia los reactivos', 'está en equilibrio', 'no puede ocurrir'], 'Faltan productos para llegar al valor de K.'],
+      ['¿Qué cambia el valor de K?', ['la temperatura', 'la presión total', 'agregar un reactivo', 'un catalizador'], 'Las demás perturbaciones cambian Q, y el sistema se mueve hasta volver al mismo K.'],
+    ],
+    resuelto: () => { const K = 4.62e-3, x = (-K + Math.sqrt(K * K + 16 * K * 0.1)) / 8; return { q: 'En un recipiente a 25 °C se ponen 0,100 mol/L de N₂O₄. Halla las concentraciones en el equilibrio N₂O₄ ⇌ 2 NO₂, con <i>K</i><sub>c</sub> = 4,62·10⁻³.', pasos: [
+      ['Tabla de avance', 'Si se disocian x mol/L:', '[N₂O₄] = 0,100 − <i>x</i>;   [NO₂] = 2<i>x</i>'], ['Escribir K', '', '(2<i>x</i>)²/(0,100 − <i>x</i>) = 4,62·10⁻³'], ['Ordenar la cuadrática', '', '4<i>x</i>² + 4,62·10⁻³<i>x</i> − 4,62·10⁻⁴ = 0'], ['Resolver', 'Solo sirve la raíz positiva.', `<i>x</i> = ${num(x, 4)} mol/L`], ['Comprobar', '', `(${num(2 * x, 4)})² ÷ ${num(0.1 - x, 4)} = ${util((4 * x * x) / (0.1 - x))}`],
+    ], r: `[NO₂] = ${num(2 * x, 4)} y [N₂O₄] = ${num(0.1 - x, 4)} mol/L: se disoció el ${num(1000 * x, 0)} %.` }; },
+    practica: {
+      titulo: 'Constante de equilibrio del tiocianato de hierro', objetivo: 'Medir con un espectrofotómetro la constante de Fe³⁺ + SCN⁻ ⇌ FeSCN²⁺ y ver cómo se desplaza el equilibrio.',
+      materiales: ['Fe(NO₃)₃ 0,0020 mol/L y KSCN 0,0020 mol/L, los dos en HNO₃ 0,1 mol/L', 'Fe(NO₃)₃ 0,20 mol/L para el patrón', 'Espectrofotómetro a 447 nm y celdas de 1 cm', 'Pipetas de 5 y 10 mL y tubos', 'Hielo y agua a 50 °C'],
+      seguridad: ['El HNO₃ quema: gafas y guantes.', 'No mezcles el tiocianato con ácidos concentrados ni lo calientes en seco: suelta gases tóxicos.', 'Recoge los residuos en el frasco de metales.'],
+      pasos: ['Patrón: mezcla 9,0 mL de Fe³⁺ 0,20 mol/L con 1,0 mL de SCN⁻. Con tanto hierro, casi todo el tiocianato reacciona. Lee su absorbancia y halla εb.', 'Mezcla 5,0 mL de Fe³⁺ 0,0020 mol/L con 5,0 mL de SCN⁻ 0,0020 mol/L y lee la absorbancia.', 'Repite con 4 y 3 mL de SCN⁻, completando con HNO₃ 0,1 mol/L a 10 mL.', 'Reparte la mezcla en tres tubos: uno en hielo, otro en agua a 50 °C y el tercero de comparación.', 'Agrega una gota de Fe³⁺ concentrado a uno y observa.'],
+      registro: { cols: ['Mezcla', 'Fe³⁺ (mL)', 'SCN⁻ (mL)', 'Absorbancia', 'K'], filas: [['Patrón', '9,0', '1,0'], ['1', '5,0', '5,0'], ['2', '5,0', '4,0'], ['3', '5,0', '3,0']] },
+      calculo: { campos: [['f', '[Fe³⁺] después de mezclar', 'mol/L', 0.001], ['s', '[SCN⁻] después de mezclar', 'mol/L', 0.001], ['e', 'εb del patrón', 'L/mol', 4700], ['A', 'Absorbancia de la mezcla', '', 0.51]], formula: '<i>K</i> = <i>x</i>/([Fe]₀ − <i>x</i>)([SCN]₀ − <i>x</i>);   <i>x</i> = <i>A/εb</i>', f(v) { const x = v.A / v.e; if (!(x > 0) || x >= Math.min(v.f, v.s)) throw new Error('Con esa absorbancia habría más complejo que reactivo: revisa εb y las concentraciones.'); return [['[FeSCN²⁺]', util(x), 'mol/L'], ['[Fe³⁺] libre', util(v.f - x), 'mol/L'], ['[SCN⁻] libre', util(v.s - x), 'mol/L'], ['Constante de equilibrio K', x / ((v.f - x) * (v.s - x)), '', { principal: 1, cifras: 3 }]]; } },
+      analisis: ['¿Da el mismo K en las tres mezclas, dentro del error?', 'El tubo frío queda más rojo. ¿La reacción es exotérmica o endotérmica?', '¿Por qué todas las soluciones llevan la misma concentración de HNO₃?'],
+      errores: ['Dejar el complejo mucho tiempo a la luz: se decolora.', 'Usar celdas con huellas.'], fuentes: ['harris', 'chang'],
+    },
     fuentes: ['chang', 'atkins', 'brown', 'stumm'],
     escena: {
-      cam: { az: 0.5, pol: 1.15, dist: 9, y: 1.4 },
-      crear(T3, g) { const o = { T: T3, g, caja: new THREE.Group(), en: [] }; const v = T3.caja(4, 3, 3, '#DDF3F7', { op: 0.1, rug: 0.06, lado: 2 }); v.renderOrder = 4; const b = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(4, 3, 3)), new THREE.LineBasicMaterial({ color: 0xbfe3ea, transparent: true, opacity: 0.6 })); o.caja.add(v, b); o.caja.position.y = 1.5; g.add(o.caja, T3.sombra(3)); o.gas = T3.caja(3.96, 2.96, 2.96, '#B0562A', { op: 0.3, propio: true, rug: 1 }); o.gas.renderOrder = 1; o.caja.add(o.gas); return o; },
-      actualizar(o, r, p) {
-        if (o.rx !== p.rx) { o.rx = p.rx; o.en.forEach((e) => o.g.remove(e.obj)); o.en = r.x.e.map((f, i) => { const e = o.T.enjambre({ n: 140, r: f === 'H2' ? 0.085 : 0.12, color: r.x.c[i], caja: [3.9, 2.9, 2.9], y0: 0.05, vel: 1.1 }); o.g.add(e.obj); return e; }); }
-        const tot = Math.max(...[r.e1.c, r.fin, r.c0].map((c) => c.reduce((s, v) => s + v, 0))), comp = p.cam === 'volumen'; r.fin.forEach((c, i) => o.en[i].meta(((comp ? c / 2 : c) / tot) * 130 + (c > tot * 0.004 ? 1 : 0))); o.k = comp ? 0.5 : 1; const no2 = p.rx === 'no2'; o.gas.visible = no2; if (no2) o.gas.material.opacity = Math.min(0.62, r.fin[1] * 5.2); o.vel = Math.sqrt((r.t + (p.cam === 'calor' ? 40 : 0) + 273) / 298);
+      cam: { az: 0.5, pol: 1.17, dist: 9.6, y: 1.7 },
+      crear(T3, g) {
+        // Cilindro de sección cuadrada con émbolo: el volumen baja cuando se comprime.
+        const o = { T: T3, g, en: [] }; o.v = T3.tanque([4, 3.6, 3], { agua: false }); const b = T3.placa(4.3, 0.16, 3.3, '#2B3B43', { rug: 0.4 }); b.position.y = -0.11; g.add(o.v.g, b, T3.sombra(3.3)); o.gas = T3.caja(3.94, 1, 2.94, '#B0562A', { op: 0.3, propio: true, rug: 0.12, acabado: 'liquido' }); o.gas.renderOrder = 1; g.add(o.gas);
+        o.emb = new THREE.Group(); const d = T3.placa(3.94, 0.18, 2.94, '#B7C3CC', { met: 0.75, rug: 0.3, radio: 0.04 }); o.emb.add(d, T3.barra([0, 0.1, 0], [0, 1.6, 0], 0.11, '#C9D3D7', { met: 0.85, rug: 0.25 })); g.add(o.emb); o.et = T3.etiqueta('', { alto: 0.4, fondo: true }); o.et.position.set(0, 5.2, 0); g.add(o.et); return o;
       },
-      animar(o, t, dt) { const s = o.caja.scale.y + ((o.k || 1) - o.caja.scale.y) * Math.min(1, dt * 3); o.caja.scale.y = s; o.caja.position.y = 1.5 * s; o.en.forEach((e) => { e.vel = 1.1 * (o.vel || 1); e.alto(2.9 * s); e.mover(dt); }); },
+      actualizar(o, r, p) {
+        if (o.rx !== p.rx) { o.rx = p.rx; o.en.forEach((e) => o.g.remove(e.obj)); o.en = r.x.e.map((f, i) => { const e = o.T.enjambre({ n: 140, r: f === 'H2' ? 0.075 : 0.105, color: r.x.c[i], caja: [3.9, 2.9, 2.9], y0: 0.05, vel: 1.1 }); o.g.add(e.obj); return e; }); }
+        const tot = Math.max(...[r.e1.c, r.fin, r.c0].map((c) => c.reduce((s, v) => s + v, 0))), comp = p.cam === 'volumen'; r.fin.forEach((c, i) => o.en[i].meta(((comp ? c / 2 : c) / tot) * 130 + (c > tot * 0.004 ? 1 : 0))); o.k = comp ? 0.5 : 1; const no2 = p.rx === 'no2'; o.gas.visible = no2; if (no2) o.gas.material.opacity = Math.min(0.62, r.fin[1] * 5.2); const t = r.t + (p.cam === 'calor' ? 40 : 0); o.vel = Math.sqrt((t + 273) / 298); o.et.texto(`${num(t, 0)} °C`);
+      },
+      animar(o, t, dt) { o.s = (o.s || 1) + ((o.k || 1) - (o.s || 1)) * Math.min(1, dt * 3); const h = 2.95 * o.s; o.gas.scale.y = h; o.gas.position.y = h / 2 + 0.02; o.emb.position.y = h + 0.12; o.et.position.y = h + 2.1; o.en.forEach((e) => { e.vel = 1.1 * (o.vel || 1); e.alto(h - 0.05); e.mover(dt); }); },
     },
   });
 })();

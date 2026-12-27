@@ -255,6 +255,72 @@
   /** Capacidad amortiguadora analítica de un par monoprótico: β = 2,303·([H⁺] + [OH⁻] + C·Ka·[H⁺]/(Ka + [H⁺])²). */
   const betaAnalitica = (C, pKa, pH) => { const h = 10 ** -pH, Ka = 10 ** -pKa; return LN10 * (h + 1e-14 / h + (C * Ka * h) / (Ka + h) ** 2); };
 
+  // ====================================================================== Medida e incertidumbre
+  /** Incertidumbre estándar de una tolerancia ±a con distribución rectangular (GUM): a/√3. */
+  const uRect = (a) => a / Math.sqrt(3);
+  /** Densidad por desplazamiento: m (g), V1 y V2 (mL), con incertidumbres estándar uM y uV de cada lectura. */
+  function densidad(m, V1, V2, uM, uV) { const dV = V2 - V1; if (!(dV > 0)) err('El volumen no cambió: usa una muestra más grande o una probeta más fina.'); const rho = m / dV, rm = uM / m, rv = (Math.SQRT2 * uV) / dV; return { rho, dV, rm, rv, u: rho * Math.hypot(rm, rv) }; }
+  /** Recta de mínimos cuadrados y = a + b·x con sus errores estándar (Harris, 2016, cap. 4). */
+  function recta(xs, ys) {
+    const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n, Sxx = xs.reduce((s, x) => s + (x - mx) ** 2, 0), Sxy = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0), Syy = ys.reduce((s, y) => s + (y - my) ** 2, 0);
+    if (!(Sxx > 0)) err('Todos los patrones tienen la misma concentración: no hay recta.');
+    const b = Sxy / Sxx, a = my - b * mx, SSE = Math.max(0, Syy - b * Sxy), sy = n > 2 ? Math.sqrt(SSE / (n - 2)) : 0; return { a, b, r2: Syy > 0 ? (Sxy * Sxy) / (Sxx * Syy) : 1, sy, n, mx, my, Sxx, sb: sy / Math.sqrt(Sxx), sa: sy * Math.sqrt(1 / n + (mx * mx) / Sxx) };
+  }
+  /** Concentración de una muestra leída k veces sobre la recta y su incertidumbre estándar. */
+  const porRecta = (f, y, k = 1) => { const x = (y - f.a) / f.b; return { x, u: (f.sy / Math.abs(f.b)) * Math.sqrt(1 / k + 1 / f.n + (y - f.my) ** 2 / (f.b * f.b * f.Sxx)) }; };
+
+  // ====================================================================== Dispersión de Rutherford
+  const KE2 = (C.e / (4 * Math.PI * 8.8541878128e-12)) * 1e9; // e²/(4πε₀) en MeV·fm: 1,43996
+  /** Partículas alfa de E MeV contra una lámina de Z, ρ (g/cm³), M (g/mol) y espesor e (µm): D, distancia mínima (fm); b, parámetro de impacto para el ángulo th (°), y fracción desviada más de th. */
+  function rutherford({ Z, E, th = 90, rho, M, e = 0.4 }) {
+    const Dm = (2 * Z * KE2) / E, b = (Dm / 2) / Math.tan((th * Math.PI) / 360), n = ((rho * 1e6) / M) * C.NA, f = n * e * 1e-6 * Math.PI * (b * 1e-15) ** 2;
+    return { D: Dm, b, n, f };
+  }
+  const radioNuclear = (A) => 1.2 * Math.cbrt(A); // fm
+
+  // ====================================================================== Enlace iónico: energía de red (kJ/mol, positiva: separar la red en iones gaseosos)
+  const KRED = (C.NA * C.e * C.e / (4 * Math.PI * 8.8541878128e-12)) * 1e12 / 1000; // N_A·e²/(4πε₀) en kJ·pm/mol: 138.935
+  function bornLande(id) { const s = D.SALES_RED[id] || err(`No tengo la red de ${id}.`), zc = D.IONICO[s.c].z, za = -D.IONICO[s.a].z, M = D.MADELUNG[s.red]; return { U: ((KRED * M * zc * za) / s.r0) * (1 - 1 / s.n), coul: (KRED * M * zc * za) / s.r0, M, zc, za, r0: s.r0, n: s.n }; }
+  /** Ciclo de Born–Haber: pasos en kJ/mol y energía de red que lo cierra. */
+  function bornHaber(id) {
+    const s = D.SALES_RED[id] || err(`No tengo datos de ${id}.`), c = D.IONICO[s.c], a = D.IONICO[s.a], na = c.z / -a.z, EI = c.ei.reduce((x, y) => x + y, 0), p = [['Atomizar el metal', c.at], ['Atomizar el no metal', na * a.at], ['Ionizar el metal', EI], ['Ganancia de electrones', -na * a.ae]], sub = p.reduce((x, y) => x + y[1], 0);
+    return { pasos: p, Hf: s.Hf, U: sub - s.Hf, na, EI };
+  }
+  /** Energía de un par en la red (kJ/mol) a la distancia r: atracción de Madelung y repulsión de Born, con mínimo en r0. */
+  const energiaRed = (id, r) => { const { coul, n, r0 } = bornLande(id); return -coul * (r0 / r) + ((coul / n) * (r0 / r) ** n); };
+
+  // ====================================================================== Enlace covalente: curva de Morse
+  /** Constantes de una diatómica: masa reducida (u), constante de fuerza k (N/m), De (kJ/mol) y a (pm⁻¹) de la curva de Morse. */
+  function diatomica(id) {
+    const m = D.DIATOMICAS[id] || err(`No tengo la molécula ${id}.`), ma = D.ELEM[m.a].masa, mb = D.ELEM[m.b].masa, mu = (ma * mb) / (ma + mb), w = 2 * Math.PI * C.c * m.we * 100, k = mu * C.u * w * w, cero = (0.5 * C.h * C.c * m.we * 100 * C.NA) / 1000, De = m.D0 + cero, a = Math.sqrt(k / ((2 * De * 1000) / C.NA)) * 1e-12;
+    return { ...m, mred: mu, k, De, cero, am: a, E: (r) => De * ((1 - Math.exp(-a * (r - m.re))) ** 2 - 1), ionico: m.mu ? (100 * m.mu * 3.33564e-30) / (C.e * m.re * 1e-12) : 0 };
+  }
+
+  // ====================================================================== Fuerzas entre moléculas
+  /** Constantes C6 (10⁻⁷⁹ J·m⁶) entre dos moléculas iguales: Keesom, Debye y London (Israelachvili, 2011, cap. 6). */
+  function fuerzasVdW(id, t = 25) {
+    const m = D.FUERZAS[id] || err(`No tengo datos de ${id}.`), kT = C.kB * (t + T0), u2 = (m.mu * 3.33564e-30) ** 2 / (4 * Math.PI * 8.8541878128e-12), al = m.al * 1e-30, k = (u2 * u2) / (3 * kT) / 1e-79, d = (2 * u2 * al) / 1e-79, l = (0.75 * al * al * m.I * C.e) / 1e-79, tot = k + d + l;
+    return { ...m, k, d, l, tot, kT, energia: (r) => ((-tot * 1e-79) / (r * 1e-12) ** 6) * C.NA / 1000 };
+  }
+  /** Ascenso capilar (m) por la ley de Jurin: r en m, ángulo de contacto en grados. */
+  const capilaridad = (t, r, th = 0) => (2 * Q.tensionAgua(t) * Math.cos((th * Math.PI) / 180)) / (Q.densidadAgua(t) * C.g * r);
+  const RHO_HIELO = 916.7; // kg/m³ a 0 °C
+
+  // ====================================================================== Mezcla de disoluciones de electrolitos
+  const AB = [['H^+', 'OH^-', 'H2O'], ['H^+', 'CO3^2-', 'HCO3^-'], ['H^+', 'HCO3^-', 'CO2'], ['H^+', 'PO4^3-', 'HPO4^2-'], ['H^+', 'HPO4^2-', 'H2PO4^-'], ['OH^-', 'HCO3^-', 'CO3^2-'], ['OH^-', 'NH4^+', 'NH3']];
+  /** c: { ion: mol/L } después de mezclar y antes de reaccionar. Primero reaccionan ácidos y bases, luego precipita el sólido más sobresaturado hasta Q = Kps, y así hasta que no quede ninguno. extra: otros sólidos { fórmula: [Kps, iones] }. */
+  function reaccionarIones(c0, extra = {}) {
+    const c = { ...c0 }, ab = [], sol = [], ops = Object.entries({ ...D.KPS, ...extra }).map(([f, [K, io]]) => ({ f, K, io: Object.entries(io) }));
+    AB.forEach(([x, y, z]) => { const n = Math.min(c[x] || 0, c[y] || 0); if (n > 1e-9) { c[x] -= n; c[y] -= n; if (z !== 'H2O') c[z] = (c[z] || 0) + n; ab.push({ x, y, z, n }); } });
+    for (let v = 0; v < 8; v++) {
+      let m = null; for (const s of ops) { if (!s.io.every(([i]) => c[i] > 1e-12)) continue; const si = lg(s.io.reduce((a, [i, n]) => a * c[i] ** n, 1) / s.K); if (si > 1e-3 && (!m || si > m.si)) m = { ...s, si }; }
+      if (!m) break; let a = 0, b = Math.min(...m.io.map(([i, n]) => c[i] / n)); for (let i = 0; i < 90; i++) { const x = (a + b) / 2; if (m.io.reduce((p, [k, n]) => p * Math.max(0, c[k] - n * x) ** n, 1) > m.K) a = x; else b = x; }
+      m.io.forEach(([k, n]) => { c[k] = Math.max(0, c[k] - n * a); }); const y = sol.find((s) => s.f === m.f); if (y) y.n += a; else sol.push({ f: m.f, n: a, si: m.si, K: m.K, io: m.io });
+    }
+    return { c, ab, sol: sol.filter((s) => s.n > 1e-9) };
+  }
+
+  Object.assign(Q, { uRect, densidad, recta, porRecta, KE2, rutherford, radioNuclear, KRED, bornLande, bornHaber, energiaRed, diatomica, fuerzasVdW, capilaridad, RHO_HIELO, reaccionarIones });
   Object.assign(Q, {
     laguerre, radial, distribucionRadial, radioMedio, nodosRadiales, radioQueEncierra, masaNucleo, energiaNivel, transicion, SERIES, ANGULAR, nubeOrbital, azarCon,
     slater, subcapaValencia, nucleo, masaPromedio, vanDerWaals, presionVdW, raicesVdW, compresibilidad, velocidades, maxwell, fraccionMayor, erf, graham,

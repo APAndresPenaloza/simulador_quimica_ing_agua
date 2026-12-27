@@ -1,7 +1,7 @@
 // node --test pruebas/motor.test.js   ·   Comprueba el motor contra valores de referencia y recorre los módulos con valores al azar.
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path');
 const js = path.join(__dirname, '..', 'js');
-['datos', 'formato', 'quimica', 'fisicoquimica', 'agua', 'verificacion', 'simulacro', 'app'].forEach((f) => require(path.join(js, f + '.js')));
+['datos', 'formato', 'quimica', 'fisicoquimica', 'agua', 'verificacion', 'glosario', 'estudio', 'simulacro', 'paginas', 'app'].forEach((f) => require(path.join(js, f + '.js')));
 fs.readdirSync(path.join(js, 'modulos')).filter((f) => f.endsWith('.js')).sort().forEach((f) => require(path.join(js, 'modulos', f)));
 const { QUIM } = globalThis, Q = QUIM.motor, F = QUIM.formato;
 QUIM.mezcla = QUIM.mezcla || ((a) => a);
@@ -31,7 +31,13 @@ for (const m of QUIM.MODULOS) {
 }
 for (const m of QUIM.MODULOS) test(`módulo ${m.id}: fundamento y fuentes`, () => {
   for (const x of m.teoria || []) { assert.ok(x.t && x.p, `${m.id}: tema sin título o sin texto`); for (const y of [x.t, ...[].concat(x.p), x.ec || '', x.d || '']) assert.ok(!/\bNaN\b|undefined|null|\[object|Infinity/.test(y), `${m.id}: ${y}`); }
-  for (const x of [...(m.supuestos || []), ...(m.preguntas || [])]) assert.ok(typeof x === 'string' && x.length > 10 && !/\bNaN\b|undefined|null|\[object|Infinity/.test(x), `${m.id}: ${x}`);
+  const dirty = /\bNaN\b|undefined|null|\[object|Infinity/, ok = (x, q) => assert.ok(typeof x === 'string' && x.length > 1 && !dirty.test(x), `${m.id}, ${q}: ${x}`);
+  for (const x of m.supuestos || []) ok(x, 'supuesto'); for (const x of m.preguntas || []) for (const y of [].concat(x).flat()) ok(y, 'pregunta');
+  if (m.sim) assert.ok([...m.sim].length <= 3, `${m.id}: sim tiene más de tres caracteres`);
+  // Teoría: la primera opción es la correcta; ninguna se repite y todas traen explicación.
+  for (const [q, ops, e] of m.quiz || []) { ok(q, 'quiz'); ok(e, 'explicación'); assert.ok(ops.length >= 3 && ops.length <= 5 && new Set(ops).size === ops.length, `${m.id}: opciones de «${q}»`); ops.forEach((o) => assert.ok(o && !dirty.test(o), `${m.id}: opción ${o}`)); }
+  const R = typeof m.resuelto === 'function' ? m.resuelto() : m.resuelto; if (R) { ok(R.q, 'resuelto'); ok(R.r, 'respuesta'); assert.ok(R.pasos.length >= 2, m.id); for (const p of R.pasos) { ok(p[0], 'paso'); for (const y of p.slice(1)) assert.ok(!dirty.test(y || ''), `${m.id}, paso: ${y}`); assert.ok(p[1] || p[2], `${m.id}: paso vacío`); } }
+  const g = typeof m.practica === 'function' ? m.practica() : m.practica; if (g) { for (const k of ['titulo', 'objetivo']) ok(g[k], k); for (const k of ['materiales', 'seguridad', 'pasos']) { assert.ok(g[k] && g[k].length >= 2, `${m.id}: práctica sin ${k}`); g[k].forEach((x) => ok(x, k)); } if (g.calculo) { const v = Object.fromEntries(g.calculo.campos.map(([id, , , ini, ops]) => [id, ops ? ops.find((o) => String(o[0]) === String(ini))[0] : ini])); for (const [e, x, un] of g.calculo.f(v)) { ok(e, 'cálculo'); assert.ok(typeof x === 'number' ? Number.isFinite(x) : x && !dirty.test(x), `${m.id}, ${e}: ${x}`); assert.ok(un !== undefined, `${m.id}: ${e} sin unidad`); } } for (const k of g.fuentes || []) assert.ok(QUIM.datos.BIBLIO[k], `${m.id}: ${k}`); }
   for (const k of m.fuentes || []) assert.ok(QUIM.datos.BIBLIO[k], `${m.id}: la fuente «${k}» no está en D.BIBLIO`);
   if (m.niveles) assert.ok(m.niveles >= 1 && m.niveles <= 3 && m.reto, `${m.id}: niveles sin reto`);
 });
@@ -41,8 +47,18 @@ test('balanceo: átomos y cargas iguales a los dos lados', () => { for (const x 
 test('simulacro: cada seguimiento toma sus unidades, arma, califica y no repite', () => {
   const S = QUIM.simulacro, esperado = { s1: ['U1', 'U2'], s2: ['U3', 'U4'], s3: ['U5', 'U6'] };
   for (const m of QUIM.MODULOS) { const g = S.seg(m); if (esperado[g]) assert.ok(esperado[g].includes(m.unidad) && !m.comp && m.grupo === 'general', `${m.id} en ${g}`); }
-  for (const s of ['s1', 's2', 's3', 'todo', 'agua', 'comp']) for (const v of ['mix', '1', '2', '3']) for (const n of [5, 10, 15]) for (let i = 0; i < 6; i++) {
-    const l = S.armar(s, n, z, v); assert.equal(l.length, n, `${s} ${v} ${n}`); assert.equal(new Set(l.map((x) => x.q)).size, n, s);
-    for (const x of l) { assert.ok(S.vale(x, F.util(x.r, 4)), x.q); assert.ok(!S.vale(x, ''), x.q); if (s === 'todo') assert.ok(/^s\d$/.test(S.seg(x.m)), x.m.id); }
+  for (const s of ['s1', 's2', 's3', 'todo', 'agua', 'comp']) for (const v of ['mix', '1', '2', '3']) for (const t of ['num', 'mix', 'teo']) for (const n of [5, 10, 20]) for (let i = 0; i < 4; i++) {
+    const l = S.armar(s, n, z, v, t); assert.equal(l.length, n, `${s} ${v} ${t} ${n}`); assert.equal(new Set(l.map((x) => x.q)).size, n, s);
+    for (const x of l) { assert.ok(S.vale(x, x.teo ? String(x.ops.findIndex((o) => o[1])) : F.util(x.r, 4)), x.q); assert.ok(!S.vale(x, ''), x.q); if (s === 'todo') assert.ok(/^s\d$/.test(S.seg(x.m)), x.m.id); }
   }
+});
+
+test('simulacro: el mismo código da el mismo examen', () => { const S = QUIM.simulacro, q = (c) => S.armar('s2', 10, QUIM.azar(c), 'mix', 'mix').map((x) => x.q).join('|'); assert.equal(q(2026), q(2026)); assert.notEqual(q(2026), q(2027)); });
+
+test('calculadoras y tablas de datos: valores finitos y texto limpio', () => {
+  const P = QUIM.paginas, mal = /\bNaN\b|undefined|null|\[object|Infinity|∞/;
+  for (const c of P.CALC) { const v = P.leerCalc(c, P.inicial(c)); if (c.html) { assert.ok(!mal.test(c.html(v)), c.id); continue; } for (const [e, x] of c.f(v)) assert.ok(typeof x === 'number' ? Number.isFinite(x) : x && !mal.test(x), `${c.id}, ${e}: ${x}`); }
+  for (const t of P.TABLAS()) { assert.ok(t[4].length, t[0]); for (const f of t[4]) { assert.equal(f.length, t[3].length, `${t[0]}: ${f}`); f.forEach((x) => assert.ok(x !== '' && !mal.test(String(x)) && x !== '—', `${t[0]}: ${f}`)); } for (const k of t[5]) assert.ok(QUIM.datos.BIBLIO[k], k); }
+  for (const e of Object.values(QUIM.datos.ELEM)) assert.ok(P.CLASE[e.s], `${e.s} sin familia`);
+  for (const [t, d] of QUIM.GLOSARIO) assert.ok(t && d && d.length > 20, t); assert.equal(new Set(QUIM.GLOSARIO.map((x) => x[0])).size, QUIM.GLOSARIO.length);
 });

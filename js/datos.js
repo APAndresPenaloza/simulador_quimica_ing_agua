@@ -38,7 +38,7 @@
     H2CO3: { nombre: 'ácido carbónico (CO₂ disuelto)', f: 'H2CO3', pKa: [6.35, 10.33], z0: 0, n: 2 },
     H3PO4: { nombre: 'ácido fosfórico', f: 'H3PO4', pKa: [2.16, 7.21, 12.32], z0: 0, n: 3 },
     H2S: { nombre: 'ácido sulfhídrico', f: 'H2S', pKa: [7.05], z0: 0, n: 1 },
-    'NH4+': { nombre: 'ion amonio', f: 'NH4^+', pKa: [9.25], z0: 1, n: 1 },
+    'NH4+': { nombre: 'ion amonio', f: 'NH4^+', pKa: [9.25], z0: 1, cationes: -1, n: 1 },
   };
   D.BASES = {
     NaOH: { nombre: 'hidróxido de sodio', f: 'NaOH', fuerte: 1, n: 1 },
@@ -119,6 +119,8 @@
     { id: 'ct', nombre: 'Coliformes totales', un: 'UFC/100 mL', max: 0, irca: 15, art: 11, d: 0 },
     { id: 'ec', nombre: 'Escherichia coli', un: 'UFC/100 mL', max: 0, irca: 25, art: 11, d: 0 },
   ];
+  // Artículo 5: sustancias con efecto adverso reconocido en la salud (mg/L). El valor es el máximo aceptable.
+  D.NORMA5 = [['Antimonio', 0.02], ['Arsénico', 0.01], ['Bario', 0.7], ['Cadmio', 0.003], ['Cianuro libre y disociable', 0.05], ['Cobre', 1], ['Cromo total', 0.05], ['Mercurio', 0.001], ['Níquel', 0.02], ['Plomo', 0.01], ['Selenio', 0.01], ['Trihalometanos totales', 0.2], ['Hidrocarburos aromáticos policíclicos', 0.01]];
   D.CONDUCTIVIDAD_MAX = 1000; // µS/cm, art. 3 (ajustable según el mapa de riesgo; no suma en el IRCA)
   D.NIVEL_IRCA = [[5, 'Sin riesgo', 'apta para consumo humano'], [14, 'Riesgo bajo', 'no apta, susceptible de mejoramiento'], [35, 'Riesgo medio', 'no apta para consumo humano'], [80, 'Riesgo alto', 'no apta para consumo humano'], [100, 'Inviable sanitariamente', 'no apta para consumo humano']];
 
@@ -377,5 +379,61 @@
     langmuir: 'Langmuir, I. (1918). The adsorption of gases on plane surfaces of glass, mica and platinum. <i>Journal of the American Chemical Society, 40</i>(9), 1361–1403. https://doi.org/10.1021/ja02242a004',
     freundlich: 'Freundlich, H. (1907). Über die Adsorption in Lösungen. <i>Zeitschrift für Physikalische Chemie, 57U</i>(1), 385–470. https://doi.org/10.1515/zpch-1907-5723',
     arrhenius: 'Arrhenius, S. (1889). Über die Reaktionsgeschwindigkeit bei der Inversion von Rohrzucker durch Säuren. <i>Zeitschrift für Physikalische Chemie, 4U</i>(1), 226–248. https://doi.org/10.1515/zpch-1889-0416',
+    rutherford: 'Rutherford, E. (1911). The scattering of α and β particles by matter and the structure of the atom. <i>Philosophical Magazine, 21</i>(125), 669–688. https://doi.org/10.1080/14786440508637080',
+    geiger: 'Geiger, H. y Marsden, E. (1909). On a diffuse reflection of the α-particles. <i>Proceedings of the Royal Society of London. Series A, 82</i>(557), 495–500. https://doi.org/10.1098/rspa.1909.0054',
+    thomson: 'Thomson, J. J. (1897). Cathode rays. <i>Philosophical Magazine, 44</i>(269), 293–316. https://doi.org/10.1080/14786449708621070',
+    bohr: 'Bohr, N. (1913). On the constitution of atoms and molecules. <i>Philosophical Magazine, 26</i>(151), 1–25. https://doi.org/10.1080/14786441308634955',
+    gum: 'Joint Committee for Guides in Metrology. (2008). <i>Evaluation of measurement data: Guide to the expression of uncertainty in measurement</i> (JCGM 100:2008). Bureau International des Poids et Mesures.',
+    shannon: 'Shannon, R. D. (1976). Revised effective ionic radii and systematic studies of interatomic distances in halides and chalcogenides. <i>Acta Crystallographica Section A, 32</i>(5), 751–767. https://doi.org/10.1107/S0567739476001551',
+    housecroft: 'Housecroft, C. E. y Sharpe, A. G. (2018). <i>Inorganic chemistry</i> (5.ª ed.). Pearson.',
+    huber: 'Huber, K. P. y Herzberg, G. (1979). <i>Molecular spectra and molecular structure: IV. Constants of diatomic molecules</i>. Van Nostrand Reinhold.',
+    morse: 'Morse, P. M. (1929). Diatomic molecules according to the wave mechanics. II. Vibrational levels. <i>Physical Review, 34</i>(1), 57–64. https://doi.org/10.1103/PhysRev.34.57',
+    israelachvili: 'Israelachvili, J. N. (2011). <i>Intermolecular and surface forces</i> (3.ª ed.). Academic Press.',
+    london: 'London, F. (1937). The general theory of molecular forces. <i>Transactions of the Faraday Society, 33</i>, 8b–26. https://doi.org/10.1039/TF937330008B',
+    bernal: 'Bernal, J. D. y Fowler, R. H. (1933). A theory of water and ionic solution, with particular reference to hydrogen and hydroxyl ions. <i>The Journal of Chemical Physics, 1</i>(8), 515–548. https://doi.org/10.1063/1.1749327',
+    franks: 'Franks, F. (2000). <i>Water: A matrix of life</i> (2.ª ed.). Royal Society of Chemistry.',
+    piper: 'Piper, A. M. (1944). A graphic procedure in the geochemical interpretation of water-analyses. <i>Eos, Transactions American Geophysical Union, 25</i>(6), 914–928. https://doi.org/10.1029/TR025i006p00914',
+    stiff: 'Stiff, H. A. (1951). The interpretation of chemical water analysis by means of patterns. <i>Journal of Petroleum Technology, 3</i>(10), 15–17. https://doi.org/10.2118/951376-G',
+    richards: 'Richards, L. A. (Ed.). (1954). <i>Diagnosis and improvement of saline and alkali soils</i> (Agriculture Handbook No. 60). U.S. Department of Agriculture.',
+    appelo: 'Appelo, C. A. J. y Postma, D. (2005). <i>Geochemistry, groundwater and pollution</i> (2.ª ed.). Balkema.',
+    seinfeld: 'Seinfeld, J. H. y Pandis, S. N. (2016). <i>Atmospheric chemistry and physics: From air pollution to climate change</i> (3.ª ed.). Wiley.',
   };
+
+  // Materiales para medir densidad (g/cm³ a 20 °C). Los medios filtrantes son valores usuales de catálogo.
+  D.MATERIALES = { aluminio: ['aluminio', 2.70, '#C9D3D8'], cuarzo: ['cuarzo (arena de filtro)', 2.65, '#EBD9B4'], calcita: ['calcita', 2.71, '#F4F1E6'], vidrio: ['vidrio sodocálcico', 2.50, '#CFE9E4'], pvc: ['PVC rígido', 1.40, '#8FA3AD'], antracita: ['antracita de filtro', 1.55, '#2B2F33'], granate: ['granate de filtro', 4.0, '#9B2F3A'], cinc: ['cinc', 7.13, '#B8C4CB'], hierro: ['hierro', 7.87, '#8A8F96'], laton: ['latón', 8.5, '#D9B24C'], cobre: ['cobre', 8.96, '#C9733B'], plomo: ['plomo', 11.34, '#6E7880'] };
+  // Vidriería clase A: capacidad (mL) → tolerancia (mL). Harris (2016), con los límites de ASTM E288 (balones), E969 (pipetas) y E287 (buretas).
+  D.VIDRIERIA = { balon: { 10: 0.02, 25: 0.03, 50: 0.05, 100: 0.08, 250: 0.12, 500: 0.2, 1000: 0.3 }, pipeta: { 1: 0.006, 2: 0.006, 5: 0.01, 10: 0.02, 20: 0.03, 25: 0.03, 50: 0.05, 100: 0.08 }, bureta: { 10: 0.02, 25: 0.03, 50: 0.05 } };
+  // Láminas para la dispersión de partículas alfa: densidad (g/cm³) y radio atómico (pm).
+  D.LAMINAS = { Au: { nombre: 'oro', rho: 19.3, r: 144 }, Pt: { nombre: 'platino', rho: 21.45, r: 139 }, Ag: { nombre: 'plata', rho: 10.49, r: 144 }, Cu: { nombre: 'cobre', rho: 8.96, r: 128 }, Al: { nombre: 'aluminio', rho: 2.70, r: 143 } };
+  // Sales iónicas: tipo de red, distancia catión–anión r0 (pm, del parámetro de celda), exponente de Born, ΔH°f y ΔH°disolución (kJ/mol).
+  D.SALES_RED = {
+    NaCl: { c: 'Na', a: 'Cl', red: 'NaCl', r0: 282.0, n: 8, Hf: -411.2, Hs: 3.9 }, LiF: { c: 'Li', a: 'F', red: 'NaCl', r0: 201.3, n: 6, Hf: -616.0, Hs: 4.7 }, NaF: { c: 'Na', a: 'F', red: 'NaCl', r0: 231.7, n: 7, Hf: -576.6, Hs: 0.9 }, NaBr: { c: 'Na', a: 'Br', red: 'NaCl', r0: 298.7, n: 8.5, Hf: -361.1, Hs: -0.6 }, NaI: { c: 'Na', a: 'I', red: 'NaCl', r0: 323.6, n: 9.5, Hf: -287.8, Hs: -7.5 },
+    KCl: { c: 'K', a: 'Cl', red: 'NaCl', r0: 314.6, n: 9, Hf: -436.5, Hs: 17.2 }, KBr: { c: 'K', a: 'Br', red: 'NaCl', r0: 329.9, n: 9.5, Hf: -393.8, Hs: 19.9 }, KI: { c: 'K', a: 'I', red: 'NaCl', r0: 353.3, n: 10.5, Hf: -327.9, Hs: 20.3 }, CsCl: { c: 'Cs', a: 'Cl', red: 'CsCl', r0: 357.1, n: 10.5, Hf: -443.0, Hs: 17.8 },
+    MgO: { c: 'Mg', a: 'O', red: 'NaCl', r0: 210.6, n: 7, Hf: -601.6, Hs: null }, CaO: { c: 'Ca', a: 'O', red: 'NaCl', r0: 240.5, n: 8, Hf: -634.9, Hs: null }, CaF2: { c: 'Ca', a: 'F', red: 'CaF2', r0: 236.6, n: 8, Hf: -1228.0, Hs: 11.5 },
+  };
+  D.MADELUNG = { NaCl: 1.74756, CsCl: 1.76267, CaF2: 2.51939 };
+  // Por mol de átomos gaseosos (kJ/mol): atomización, ionizaciones, afinidad electrónica (positiva si libera energía; para el oxígeno, la suma de los dos electrones) y radio iónico de Shannon (pm).
+  D.IONICO = {
+    Li: { z: 1, at: 159.3, ei: [520.2], r: 76 }, Na: { z: 1, at: 107.5, ei: [495.8], r: 102 }, K: { z: 1, at: 89.0, ei: [418.8], r: 138 }, Cs: { z: 1, at: 76.5, ei: [375.7], r: 167 }, Mg: { z: 2, at: 147.1, ei: [737.7, 1450.7], r: 72 }, Ca: { z: 2, at: 177.8, ei: [589.8, 1145.4], r: 100 },
+    F: { z: -1, at: 79.4, ae: 328.2, r: 133 }, Cl: { z: -1, at: 121.3, ae: 348.6, r: 181 }, Br: { z: -1, at: 111.9, ae: 324.5, r: 196 }, I: { z: -1, at: 106.8, ae: 295.2, r: 220 }, O: { z: -2, at: 249.2, ae: -603, r: 140 },
+  };
+  // Moléculas diatómicas: distancia de equilibrio (pm), número de onda de vibración ωe (cm⁻¹), energía de disociación D0 (kJ/mol), orden de enlace y momento dipolar (D).
+  D.DIATOMICAS = {
+    H2: { a: 'H', b: 'H', re: 74.14, we: 4401.2, D0: 432.1, ord: 1, mu: 0 }, N2: { a: 'N', b: 'N', re: 109.77, we: 2358.6, D0: 941.6, ord: 3, mu: 0 }, O2: { a: 'O', b: 'O', re: 120.75, we: 1580.2, D0: 493.6, ord: 2, mu: 0 }, F2: { a: 'F', b: 'F', re: 141.19, we: 916.6, D0: 154.6, ord: 1, mu: 0 }, Cl2: { a: 'Cl', b: 'Cl', re: 198.79, we: 559.7, D0: 239.2, ord: 1, mu: 0 }, Br2: { a: 'Br', b: 'Br', re: 228.11, we: 325.3, D0: 190.1, ord: 1, mu: 0 }, I2: { a: 'I', b: 'I', re: 266.6, we: 214.5, D0: 148.8, ord: 1, mu: 0 },
+    HF: { a: 'H', b: 'F', re: 91.68, we: 4138.3, D0: 566.2, ord: 1, mu: 1.83 }, HCl: { a: 'H', b: 'Cl', re: 127.46, we: 2990.9, D0: 427.8, ord: 1, mu: 1.11 }, HBr: { a: 'H', b: 'Br', re: 141.44, we: 2649.0, D0: 362.6, ord: 1, mu: 0.83 }, HI: { a: 'H', b: 'I', re: 160.92, we: 2309.0, D0: 294.7, ord: 1, mu: 0.45 }, CO: { a: 'C', b: 'O', re: 112.83, we: 2169.8, D0: 1070.2, ord: 3, mu: 0.11 }, NO: { a: 'N', b: 'O', re: 115.08, we: 1904.2, D0: 626.8, ord: 2.5, mu: 0.16 },
+  };
+  // Fuerzas entre moléculas iguales: momento dipolar (D), polarizabilidad en volumen (Å³), energía de ionización (eV), ebullición (°C), ΔHvap (kJ/mol) y si forma puentes de hidrógeno.
+  D.FUERZAS = {
+    H2O: { nombre: 'agua', mu: 1.85, al: 1.48, I: 12.6, Tb: 100, Hv: 40.7, ph: 4 }, NH3: { nombre: 'amoníaco', mu: 1.47, al: 2.26, I: 10.2, Tb: -33.3, Hv: 23.4, ph: 2 }, CH3OH: { nombre: 'metanol', mu: 1.69, al: 3.2, I: 10.9, Tb: 64.6, Hv: 35.2, ph: 2 }, C2H5OH: { nombre: 'etanol', mu: 1.69, al: 5.1, I: 10.5, Tb: 78.3, Hv: 38.6, ph: 2 },
+    H2S: { nombre: 'sulfuro de hidrógeno', mu: 0.97, al: 3.8, I: 10.5, Tb: -60.3, Hv: 18.7, ph: 0 }, HCl: { nombre: 'cloruro de hidrógeno', mu: 1.08, al: 2.63, I: 12.7, Tb: -85.1, Hv: 16.2, ph: 0 }, HBr: { nombre: 'bromuro de hidrógeno', mu: 0.78, al: 3.61, I: 11.6, Tb: -66.4, Hv: 17.6, ph: 0 }, HI: { nombre: 'yoduro de hidrógeno', mu: 0.38, al: 5.44, I: 10.4, Tb: -35.6, Hv: 19.8, ph: 0 },
+    CHCl3: { nombre: 'cloroformo', mu: 1.06, al: 8.2, I: 11.4, Tb: 61.2, Hv: 29.2, ph: 0 }, CO2: { nombre: 'dióxido de carbono', mu: 0, al: 2.9, I: 13.8, Tb: -78.5, Hv: 25.2, ph: 0, sub: 1 }, CH4: { nombre: 'metano', mu: 0, al: 2.6, I: 12.6, Tb: -161.5, Hv: 8.2, ph: 0 }, O2: { nombre: 'oxígeno', mu: 0, al: 1.58, I: 12.1, Tb: -183.0, Hv: 6.8, ph: 0 }, Cl2: { nombre: 'cloro', mu: 0, al: 4.61, I: 11.5, Tb: -34.0, Hv: 20.4, ph: 0 }, Ar: { nombre: 'argón', mu: 0, al: 1.63, I: 15.8, Tb: -185.8, Hv: 6.4, ph: 0 }, Xe: { nombre: 'xenón', mu: 0, al: 4.01, I: 12.1, Tb: -108.1, Hv: 12.6, ph: 0 },
+  };
+  // Puntos de ebullición (°C) de los hidruros, periodos 2 a 5.
+  D.HIDRUROS = { 'Grupo 14': [['CH4', -161.5], ['SiH4', -112], ['GeH4', -88.5], ['SnH4', -52]], 'Grupo 15': [['NH3', -33.3], ['PH3', -87.7], ['AsH3', -62.5], ['SbH3', -17]], 'Grupo 16': [['H2O', 100], ['H2S', -60.3], ['H2Se', -41.3], ['H2Te', -2]], 'Grupo 17': [['HF', 19.5], ['HCl', -85.1], ['HBr', -66.4], ['HI', -35.6]] };
+
+  // Más productos de solubilidad (25 °C; CRC Handbook). Cu(OH)₂ y Al(OH)₃ amorfo salen de los log Ks de D.METALES.
+  Object.assign(D.KPS, {
+    'Cu(OH)2': [10 ** (8.64 - 28), { 'Cu^2+': 1, 'OH^-': 2 }], 'Zn(OH)2': [3e-17, { 'Zn^2+': 1, 'OH^-': 2 }], 'Al(OH)3': [10 ** (10.8 - 42), { 'Al^3+': 1, 'OH^-': 3 }], 'Pb(OH)2': [1.43e-20, { 'Pb^2+': 1, 'OH^-': 2 }],
+    Ag2CO3: [8.46e-12, { 'Ag^+': 2, 'CO3^2-': 1 }], PbCO3: [7.4e-14, { 'Pb^2+': 1, 'CO3^2-': 1 }], ZnCO3: [1.46e-10, { 'Zn^2+': 1, 'CO3^2-': 1 }], BaCrO4: [1.17e-10, { 'Ba^2+': 1, 'CrO4^2-': 1 }], Ag3PO4: [8.89e-17, { 'Ag^+': 3, 'PO4^3-': 1 }], 'FePO4·2H2O': [9.91e-16, { 'Fe^3+': 1, 'PO4^3-': 1 }], AlPO4: [9.84e-21, { 'Al^3+': 1, 'PO4^3-': 1 }], 'Mg3(PO4)2': [1.04e-24, { 'Mg^2+': 3, 'PO4^3-': 2 }],
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

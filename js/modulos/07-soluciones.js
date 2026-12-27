@@ -2,7 +2,8 @@
 (function () {
   const { motor: Q, datos: D, formato: F } = QUIM, { num, util } = F, SO = D.SOLUTOS, T = Q.formulaTexto;
   QUIM.modulo({
-    id: 'soluciones', grupo: 'general', unidad: 'U5', orden: 7, corto: 'Soluciones', titulo: 'Preparar y diluir soluciones',
+    id: 'soluciones', sim: 'M', grupo: 'general', unidad: 'U5', orden: 7, corto: 'Soluciones', titulo: 'Preparar y diluir soluciones',
+    claves: 'molaridad molalidad normalidad ppm mg/L porcentaje fracción molar dilución densidad concentración soluto disolvente equivalentes',
     idea: 'Una concentración dice cuánto soluto hay por cantidad de solución o de disolvente. Molaridad, molalidad, normalidad, fracción molar, porcentaje y mg/L se convierten entre sí con la masa molar, la densidad y el número de equivalentes; al diluir o mezclar se conserva la cantidad de soluto.',
     controles: [
       { id: 's', et: 'Soluto', tipo: 'lista', ini: 'Al2(SO4)3', ops: Object.keys(SO).map((k) => [k, `${T(k)}, ${SO[k].nombre}`]) },
@@ -44,14 +45,29 @@
       { t: 'Solubilidad y temperatura', p: ['La solubilidad es la concentración de una solución saturada y depende de la temperatura. La mayoría de los sólidos se disuelve más en caliente, pero el Ca(OH)₂ y el yeso por encima de unos 40 °C se disuelven menos, y los gases siempre se disuelven menos al calentar. De ahí las incrustaciones en calderas y calentadores.'] },
     ],
     supuestos: ['Volúmenes aditivos y densidad de las soluciones diluidas igual a la del agua al convertir a mg/kg.', 'Equivalentes por la carga total del catión (sales) o por los H⁺ u OH⁻ intercambiables (ácidos y bases).', 'Solubilidades de tablas a la temperatura indicada, sin efecto del ion común ni de la fuerza iónica.', 'Si la masa no supera la solubilidad, el soluto se disuelve por completo.'],
-    preguntas: ['¿Por qué la molalidad no cambia con la temperatura y la molaridad sí?', '¿Por qué 1 mg/L es casi lo mismo que 1 ppm en agua potable pero no en agua de mar?', 'Calcula la molaridad del ácido sulfúrico comercial al 98 % y la normalidad de una dilución 1 : 100.', '¿Cómo prepararías la solución patrón al 1 % de sulfato de aluminio para una prueba de jarras?'],
+    preguntas: [
+      ['¿Por qué la molalidad no cambia con la temperatura y la molaridad sí?', 'La molalidad usa la masa del disolvente, que no cambia al calentar. La molaridad usa el volumen, que se dilata: una solución 1,000 mol/L a 20 °C queda en 0,997 a 30 °C.'],
+      ['¿Por qué 1 mg/L es casi lo mismo que 1 ppm en agua potable pero no en agua de mar?', 'Un litro de agua dulce pesa 1 kg, así que 1 mg/L es 1 mg/kg. El de agua de mar pesa 1,025 kg: 1 mg/L son 0,98 ppm. En una salmuera de 1,2 kg/L son 0,83.'],
+      ['Calcula la molaridad del ácido sulfúrico comercial al 98 % y la normalidad de una dilución 1 : 100.', 'Con densidad 1,84 g/mL, un litro pesa 1.840 g y tiene 1.803 g de H₂SO₄: 18,4 mol/L. Diluido queda en 0,184 mol/L y, con dos protones por molécula, en 0,368 eq/L.'],
+      ['¿Cómo prepararías la solución patrón al 1 % de sulfato de aluminio para una prueba de jarras?', 'Se disuelven 10,0 g del producto y se completa a 1 L: son 10 g/L. Cada mililitro agregado a una jarra de 1 L aporta 10 mg/L. Se prepara fresca, porque diluida se hidroliza y pierde eficacia.'],
+    ],
+    quiz: [
+      ['Para preparar 250 mL de NaCl 0,20 mol/L se pesan', ['2,92 g', '11,7 g', '0,73 g', '14,6 g'], '0,250 L × 0,20 mol/L × 58,44 g/mol = 2,92 g.'],
+      ['Al diluir una solución se conserva', ['la cantidad de soluto', 'la molaridad', 'la densidad', 'la fracción molar'], 'De ahí sale C₁V₁ = C₂V₂.'],
+      ['¿Cuánto HCl 12 mol/L hace falta para preparar 1 L de HCl 0,6 mol/L?', ['50 mL', '20 mL', '72 mL', '500 mL'], '1.000 × 0,6 ÷ 12 = 50 mL, que se vierten sobre el agua.'],
+      ['El H₂SO₄ 0,05 mol/L, frente al NaOH, es', ['0,10 eq/L', '0,05 eq/L', '0,025 eq/L', '0,20 eq/L'], 'Cada mol entrega dos H⁺, es decir, dos equivalentes.'],
+      ['Un agua con 40 mg/L de Ca²⁺ tiene, expresado como CaCO₃,', ['100 mg/L', '40 mg/L', '16 mg/L', '80 mg/L'], '40 ÷ 40,08 × 100,09 = 100: hay 1 mmol/L de calcio.'],
+    ],
+    resuelto: () => { const M = (1190 * 0.37) / 36.46, m = 370 / 36.46 / 0.63, a = 370 / 36.46, w = 630 / 18.015; return { q: 'El ácido clorhídrico comercial tiene 37,0 % en masa y densidad 1,19 g/mL. Halla su molaridad, su molalidad, la fracción molar y el volumen para preparar 500 mL de HCl 0,250 mol/L.', pasos: [
+      ['Molaridad', 'Un litro pesa 1.190 g y el 37 % es HCl.', `1.190 × 0,370 ÷ 36,46 = ${num(M, 1)} mol/L`], ['Molalidad', 'En 1.000 g de solución hay 370 g de HCl y 630 g de agua.', `(370 ÷ 36,46) ÷ 0,630 = ${num(m, 1)} mol/kg`], ['Fracción molar', '', `${num(a, 2)} ÷ (${num(a, 2)} + 630 ÷ 18,015) = ${num(a / (a + w), 3)}`], ['Volumen para diluir', '', `<i>V</i> = 0,250 × 500 ÷ ${num(M, 1)} = ${num(125 / M, 1)} mL`],
+    ], r: `${num(M, 1)} mol/L, ${num(m, 1)} mol/kg, fracción molar ${num(a / (a + w), 3)}. Se miden ${num(125 / M, 1)} mL en campana y se vierten sobre agua antes de aforar.` }; },
     fuentes: ['chang', 'harris', 'brown', 'crc', 'standard'],
     escena: {
-      cam: { az: 0.3, pol: 1.16, dist: 9.2, y: 1.25 },
+      cam: { az: 0.3, pol: 1.18, dist: 9.2, y: 1.45 },
       crear(T3, g) {
         const a = T3.vaso({ r: 1.25, h: 2.7, op: 0.4 }), b = T3.vaso({ r: 1.25, h: 2.7, op: 0.4 }), o = { T: T3, a, b, ga: new THREE.Group(), gb: new THREE.Group() }; o.ga.add(a.g); o.gb.add(b.g); g.add(o.ga, o.gb); o.x = 0;
-        const en = (col, n) => T3.enjambre({ n, r: 0.075, color: col, cil: { r: 1.12, h: 2 }, y0: 0.06, vel: 0.5 }); o.ca = en('#F2CF3B', 130); o.an = en('#7BE0B0', 130); o.ga.add(o.ca.obj, o.an.obj); o.cb = en('#F2CF3B', 130); o.ab = en('#7BE0B0', 130); o.gb.add(o.cb.obj, o.ab.obj);
-        o.monte = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, 6.2832, 0, Math.PI / 2), T3.mat('#F3F6F7', { rug: 0.9, propio: true })); o.monte.position.y = 0.03; o.ga.add(o.monte); o.l1 = T3.etiqueta('', { alto: 0.4 }); o.l2 = T3.etiqueta('', { alto: 0.4 }); o.l1.position.y = o.l2.position.y = 3.1; o.ga.add(o.l1); o.gb.add(o.l2); return o;
+        const en = (col, n) => T3.enjambre({ n, r: 0.058, color: col, cil: { r: 1.12, h: 2 }, y0: 0.06, vel: 0.5 }); o.ca = en('#F2CF3B', 130); o.an = en('#7BE0B0', 130); o.ga.add(o.ca.obj, o.an.obj); o.cb = en('#F2CF3B', 130); o.ab = en('#7BE0B0', 130); o.gb.add(o.cb.obj, o.ab.obj);
+        o.monte = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, 6.2832, 0, Math.PI / 2), T3.mat('#F3F6F7', { rug: 0.9, propio: true })); o.monte.position.y = 0.03; o.ga.add(o.monte); o.l1 = T3.etiqueta('', { alto: 0.4, fondo: true }); o.l2 = T3.etiqueta('', { alto: 0.4, fondo: true }); o.l1.position.y = o.l2.position.y = 3.35; o.ga.add(o.l1); o.gb.add(o.l2); return o;
       },
       actualizar(o, r, p) {
         const T3 = o.T, niv = (V) => 0.28 + 0.66 * Math.sqrt(V / 2000), base = '#8CCDE6', col = r.s.color, frac = Math.max(0, Math.min(1, (Math.log10(r.mgL + 0.1) + 1) / 6.6)), tinte = (f) => (col ? [QUIM.mezcla(base, col, Math.min(1, 0.15 + f * 1.25)), 0.34 + 0.5 * f] : [base, 0.36]);

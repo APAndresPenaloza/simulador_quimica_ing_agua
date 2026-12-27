@@ -11,5 +11,5 @@ QUIM.PROYECTO = {
   "periodo": "2026-2",
   "enlace": "https://apandrespenaloza.github.io/simulador_quimica_ing_agua/",
   "examen": "https://apandrespenaloza.github.io/simuladores-segundo-semestre/?materia=quimica",
-  "inicio": "orbitales"
+  "inicio": ""
 };

@@ -3,7 +3,8 @@
   const { motor: Q, datos: D, formato: F } = QUIM, { num, util } = F, T = (f) => Q.formulaTexto(f);
   const GASES = ['O2', 'CO2', 'H2S', 'CH4', 'N2'];
   QUIM.modulo({
-    id: 'aeracion', grupo: 'agua', orden: 14.5, corto: 'Gases y aireación', titulo: 'Gases disueltos y aireación: ley de Henry y transferencia de masa',
+    id: 'aeracion', sim: 'Kₗ', grupo: 'agua', orden: 14.5, corto: 'Gases y aireación', titulo: 'Gases disueltos y aireación: ley de Henry y transferencia de masa',
+    claves: 'aireación ley de henry kla transferencia de masa co2 h2s amoníaco stripping cascada torre saturación gas disuelto',
     idea: 'Un gas se disuelve hasta que su concentración en el agua es proporcional a su presión parcial (ley de Henry); la aireación acerca el agua a ese equilibrio a una velocidad KLa·(Cs − C), que agrega oxígeno y quita CO₂ y H₂S.',
     controles: [
       { id: 'gas', et: 'Gas', tipo: 'lista', ini: 'O2', ops: GASES.map((g) => [g, `${F.plano(Q.formulaHTML(g)).replace(/<[^>]+>/g, '')}, ${D.HENRY[g].nombre}`]) },
@@ -64,13 +65,31 @@
       { t: 'Gases que reaccionan con el agua', p: ['El CO₂ y el H₂S son ácidos débiles: solo su forma molecular es volátil. Al despojar CO₂ el sistema carbonato se reacomoda (HCO₃⁻ + H⁺ → CO₂ + H₂O) y el pH sube sin cambiar la alcalinidad, lo que corrige la agresividad de aguas de pozo. El H₂S (pKa ≈ 7) se despoja bien a pH bajo; a pH 8 casi todo es HS⁻, que no sale.'] },
     ],
     supuestos: ['Tanque de mezcla completa con KLa constante; la saturación usa la presión parcial del aire húmedo a la altitud dada.', 'Constantes de Henry de Sander (2015) con corrección de van ’t Hoff; para el CO₂ se usa la de Plummer y Busenberg, coherente con el resto del laboratorio.', 'KLa de otros gases escalado con la raíz de la razón de difusividades (teoría de penetración) y θ = 1,024 para la temperatura; son aproximaciones de diseño.', 'Para el H₂S se supone pH constante; el CO₂ se despoja con alcalinidad fija.', 'No se consideran las burbujas que se saturan antes de salir ni la presión hidrostática en tanques profundos.'],
-    preguntas: ['¿Por qué un agua de pozo con 40 mg/L de CO₂ corroe las tuberías aunque su alcalinidad sea alta? ¿Qué hace la aireación con su índice de Langelier?', 'Compara el tiempo para despojar el 90 % del H₂S a pH 6,5 y a pH 8. ¿Qué conviene hacer antes de airear?', '¿Por qué el amoníaco no se despoja bien en una cascada aunque se suba el pH?', 'Una planta en el páramo y otra en la costa usan el mismo aireador. ¿Cuál logra más oxígeno disuelto y por qué?'],
+    preguntas: [
+      ['¿Por qué un agua de pozo con 40 mg/L de CO₂ corroe las tuberías aunque su alcalinidad sea alta? ¿Qué hace la aireación con su índice de Langelier?', 'El CO₂ mantiene bajo el pH y negativo el índice: el agua disuelve la capa de CaCO₃ que protege el tubo. Al airear se va el CO₂, el pH sube y el índice se acerca a cero sin gastar cal. La alcalinidad no cambia.'],
+      ['Compara el tiempo para despojar el 90 % del H₂S a pH 6,5 y a pH 8. ¿Qué conviene hacer antes de airear?', 'Solo se escapa el H₂S neutro: es el 76 % a pH 6,5 y el 9 % a pH 8. A pH 8 tarda unas ocho veces más. Conviene airear con el pH bajo, o acidular un poco, porque al irse el CO₂ el pH sube y frena la salida.'],
+      ['¿Por qué el amoníaco no se despoja bien en una cascada aunque se suba el pH?', 'Porque es muy soluble: su constante de Henry es 1.900 veces menor que la del CO₂. El aire se satura enseguida y hacen falta miles de litros de aire por litro de agua, que solo da una torre.'],
+      ['Una planta en el páramo y otra en la costa usan el mismo aireador. ¿Cuál logra más oxígeno disuelto y por qué?', 'Quedan casi iguales. A 3.500 m y 8 °C la saturación es de 7,6 mg/L; al nivel del mar y 28 °C, de 7,8. En el páramo hay menos presión, que resta, y agua más fría, que suma.'],
+    ],
+    quiz: [
+      ['Según la ley de Henry, la concentración de un gas disuelto es proporcional a', ['su presión parcial', 'la presión total', 'la temperatura', 'su masa molar'], 'El oxígeno del agua depende del oxígeno del aire, no de los demás gases.'],
+      ['Al airear un agua con mucho CO₂, su pH', ['sube', 'baja', 'no cambia', 'queda en 7'], 'Se va un ácido y la alcalinidad queda igual.'],
+      ['La constante <i>K</i><sub>L</sub>a depende sobre todo de', ['la turbulencia y el área de contacto', 'la concentración de saturación', 'el pH del agua', 'la dureza'], 'Por eso se rompe el agua en gotas o el aire en burbujas finas.'],
+      ['Cuando la concentración del gas en el agua llega a la de saturación', ['la transferencia neta es cero', 'la transferencia es máxima', 'el agua suelta todo el gas', 'la temperatura baja'], 'La fuerza que mueve el gas es Cs − C.'],
+      ['¿Cuál se retira mejor con aire en un agua de pH 6?', ['H₂S', 'NH₄⁺', 'Fe³⁺', 'NO₃⁻'], 'Los iones no se evaporan. A pH 6 casi todo el sulfuro está como H₂S, un gas poco soluble.'],
+    ],
+    resuelto: () => { const t = Math.log(7 / 1.5) / 4, k = 4 * 1.024 ** 8; return { q: 'Un tanque a 20 °C con <i>K</i><sub>L</sub>a = 4,0 h⁻¹ recibe agua con 1,0 mg/L de oxígeno; la saturación es 8,0 mg/L. ¿Cuánto tarda en llegar a 6,5 mg/L? ¿Qué <i>K</i><sub>L</sub>a tendría a 28 °C?', pasos: [
+      ['Balance del gas', '', 'd<i>C</i>/d<i>t</i> = <i>K</i><sub>L</sub>a·(<i>C</i><sub>s</sub> − <i>C</i>)'], ['Integrar', '', 'ln[(<i>C</i><sub>s</sub> − <i>C</i>₀)/(<i>C</i><sub>s</sub> − <i>C</i>)] = <i>K</i><sub>L</sub>a·<i>t</i>'], ['Reemplazar', '', `<i>t</i> = ln(7,0/1,5) ÷ 4,0 = ${num(t, 3)} h`], ['Corregir por temperatura', '', `<i>K</i><sub>L</sub>a = 4,0 × 1,024⁸ = ${num(k, 1)} h⁻¹`],
+    ], r: `${num(t * 60, 0)} minutos. A 28 °C la constante sube a ${num(k, 1)} h⁻¹, pero la saturación baja: el tiempo casi no mejora.` }; },
     fuentes: ['crittenden', 'sander', 'lewis', 'metcalf', 'benson', 'plummer', 'arboleda'],
     escena: {
-      cam: { az: 0.55, pol: 1.15, dist: 10, y: 1.6 },
-      crear(T3, g) { const o = { T: T3, g }; const t = T3.caja(4.4, 2.6, 2.6, '#DDF3F7', { op: 0.12, rug: 0.06, lado: 2 }); t.position.y = 1.3; t.renderOrder = 4; g.add(t, T3.sombra(3.2)); o.agua = T3.caja(4.3, 2.2, 2.5, '#7CC9E4', { op: 0.35, propio: true }); o.agua.position.y = 1.12; g.add(o.agua); for (let i = -1; i <= 1; i++) { const d = T3.cilindro(0.05, 0.05, 3.6, '#9FB2BA', { met: 0.6 }); d.rotation.z = Math.PI / 2; d.position.set(0, 0.12, i * 0.8); g.add(d); } o.bur = T3.enjambre({ n: 220, r: 0.05, color: '#F4FBFD', caja: [4, 2.1, 2.3], y0: 0.1, vel: 0.3, op: 0.75, emis: 0.3 }); g.add(o.bur.obj); o.et = T3.etiqueta('', { alto: 0.36 }); o.et.position.set(0, 3.1, 0); g.add(o.et); return o; },
-      actualizar(o, r) { const k = r.g === 'O2' ? Math.min(1, r.ult.C / Math.max(1, r.Cs)) : 0.45; o.agua.material.color.copy(o.T.col(QUIM.mezcla('#9FB9C2', '#2E8FD6', k))); o.bur.meta(60 + 160 * Math.min(1, Math.log10(1 + r.a.K * 3) / 1.3)); o.et.texto(`${T(r.g)}: ${num(r.ult.C, 2)} mg/L`); },
-      animar(o, t, dt) { o.bur.mover(dt, (P, U, a) => { U[a + 1] = Math.abs(U[a + 1]) * 0.5 + 0.9; if (P[a + 1] > 2.1) P[a + 1] = 0.12; }); },
+      cam: { az: 0.52, pol: 1.15, dist: 12, y: 1.45 },
+      crear(T3, g) {
+        const o = { T: T3, g }, me = { met: 0.78, rug: 0.32 }; o.v = T3.tanque([4.6, 2.7, 2.7], { nivel: 0.83 }); g.add(o.v.g, T3.sombra(3.4)); g.add(T3.tubo([[-3.2, 3.2, 0], [-2.55, 3.2, 0], [-2.15, 3.0, 0], [-2.15, 0.35, 0], [-2.0, 0.16, 0], [-1.8, 0.16, 0]], 0.075, '#8FA0A8', me)); for (let i = -1; i <= 1; i++) { g.add(T3.barra([-1.85, 0.16, i * 0.85], [1.95, 0.16, i * 0.85], 0.055, '#8FA0A8', me)); for (let j = 0; j < 5; j++) { const d = T3.cilindro(0.17, 0.14, 0.07, '#3C4C55', { rug: 0.8 }); d.position.set(-1.5 + j * 0.78, 0.24, i * 0.85); g.add(d); } } g.add(T3.barra([-1.85, 0.16, -0.85], [-1.85, 0.16, 0.85], 0.055, '#8FA0A8', me));
+        o.bur = T3.enjambre({ n: 260, r: 0.05, color: '#F4FBFD', caja: [4.2, 1.95, 2.4], y0: 0.26, vel: 0.3, op: 0.85, forma: 'burbuja' }); g.add(o.bur.obj); o.m = T3.medidor({ w: 1.5, titulo: 'gas disuelto' }); o.m.g.position.set(3.4, 0, 1.3); o.m.g.rotation.y = -0.3; const s = T3.electrodo(2.3, [[0.25, 2.5, 0.1], [1.4, 2.2, 0.3], [1.9, 0.6, 0.2], [2.1, 0.22, 0.3]]); s.position.set(1.35, 0.9, 0.6); g.add(o.m.g, s); g.position.x = -0.4; return o;
+      },
+      actualizar(o, r) { const k = r.g === 'O2' ? Math.min(1, r.ult.C / Math.max(1, r.Cs)) : 0.45; o.v.tinte(QUIM.mezcla('#9FB9C2', '#2E8FD6', k), 0.36); o.bur.meta(70 + 190 * Math.min(1, Math.log10(1 + r.a.K * 3) / 1.3)); o.m.texto(util(r.ult.C, 3), 'mg/L'); },
+      animar(o, t, dt) { o.bur.mover(dt, (P, U, a) => { U[a + 1] = Math.abs(U[a + 1]) * 0.5 + 0.9; if (P[a + 1] > 2.1) P[a + 1] = 0.28; }); },
     },
   });
 })();

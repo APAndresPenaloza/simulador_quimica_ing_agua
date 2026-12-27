@@ -2,7 +2,8 @@
 (function () {
   const { motor: Q, formato: F } = QUIM, { num, util } = F, AIRE = 4.3e-4;
   QUIM.modulo({
-    id: 'carbonatos', grupo: 'agua', unidad: '', orden: 10, corto: 'Carbonatos y alcalinidad', titulo: 'Carbonatos y alcalinidad',
+    id: 'carbonatos', sim: 'CO₂', grupo: 'agua', unidad: '', orden: 10, corto: 'Carbonatos y alcalinidad', titulo: 'Carbonatos y alcalinidad',
+    claves: 'bicarbonato carbonato dióxido de carbono carbono inorgánico alcalinidad ph equilibrio con el aire sistema carbonato bjerrum',
     idea: 'El carbono inorgánico disuelto se reparte entre CO₂, HCO₃⁻ y CO₃²⁻ según el pH (pK₁ ≈ 6,35 y pK₂ ≈ 10,33 a 25 °C). La alcalinidad mide cuánto ácido fuerte neutraliza el agua y, junto con el pH, fija el carbono total; el sistema amortigua mejor cerca de pK₁, y en contacto con el aire tiende al pH de equilibrio con el CO₂ atmosférico.',
     controles: [
       { id: 'modo', et: 'El agua está', tipo: 'lista', ini: 'medido', ops: [['medido', 'Con el pH que se midió'], ['aire', 'En equilibrio con el aire']] },
@@ -48,14 +49,29 @@
       { t: 'Por qué importa en la planta', p: ['La alcalinidad se gasta al coagular (unos 0,5 mg/L por mg de sulfato de aluminio), al nitrificar (7,14 mg/L por mg de nitrógeno amoniacal oxidado) y al clorar con cloro gaseoso. También interviene en el índice de Langelier: un agua blanda y poco alcalina disuelve el carbonato de calcio y corroe las tuberías.'] },
     ],
     supuestos: ['Constantes de Plummer y Busenberg (1982) entre 0 y 90 °C, con coeficientes de actividad de Davies.', 'Alcalinidad solo del sistema carbonato y del agua: sin boratos, silicatos, fosfatos ni ácidos orgánicos.', 'Sistema abierto en equilibrio con p<sub>CO₂</sub> = 4,3·10⁻⁴ atm; sistema cerrado con carbono total constante.', 'El pH es la actividad del H⁺, y el CO₂ disuelto incluye el H₂CO₃ verdadero.'],
-    preguntas: ['¿Por qué burbujear CO₂ en un agua baja su pH pero no cambia su alcalinidad?', 'Un agua subterránea de pH 6,8 sube a pH 8 al dejarla abierta. ¿Qué pasó y qué riesgo trae para las tuberías?', '¿Por qué la capacidad amortiguadora del sistema carbonato es mínima cerca de pH 8,3?', 'Calcula el CO₂ disuelto (mg/L) de un agua con 150 mg/L de alcalinidad a pH 7,0 y a pH 8,0.'],
+    preguntas: [
+      ['¿Por qué burbujear CO₂ en un agua baja su pH pero no cambia su alcalinidad?', 'La alcalinidad suma cargas: [HCO₃⁻] + 2[CO₃²⁻] + [OH⁻] − [H⁺]. El CO₂ entra sin carga y forma tantos H⁺ como HCO₃⁻, que se anulan en la suma. Lo que sube es el carbono total.'],
+      ['Un agua subterránea de pH 6,8 sube a pH 8 al dejarla abierta. ¿Qué pasó y qué riesgo trae para las tuberías?', 'Perdió CO₂: el agua del subsuelo lo trae a presiones de 10 a 100 veces la del aire. Al salir el gas crece el CO₃²⁻ y el agua queda sobresaturada en CaCO₃: puede incrustar tuberías y calentadores.'],
+      ['¿Por qué la capacidad amortiguadora del sistema carbonato es mínima cerca de pH 8,3?', 'Porque está a mitad de camino entre los dos pKa (6,35 y 10,33): casi todo es HCO₃⁻ y hay muy poco CO₂ y muy poco CO₃²⁻ para neutralizar lo que llegue. Por eso allí hay un salto de pH al titular.'],
+      ['Calcula el CO₂ disuelto (mg/L) de un agua con 150 mg/L de alcalinidad a pH 7,0 y a pH 8,0.', '29,6 mg/L a pH 7,0 y 2,9 mg/L a pH 8,0. Con la misma alcalinidad, cada unidad de pH cambia el CO₂ diez veces.'],
+    ],
+    quiz: [
+      ['A pH 7,5 y 25 °C, la especie que predomina es', ['HCO₃⁻', 'CO₂ disuelto', 'CO₃²⁻', 'H₂CO₃ sin disociar'], 'El 93 %. El CO₂ solo pasa de la mitad por debajo de pH 6,35, y el CO₃²⁻, por encima de 10,33.'],
+      ['Un agua con 10 mg/L de alcalinidad recibe un poco de ácido. Su pH', ['baja mucho', 'casi no cambia', 'sube un poco', 'queda en 7'], 'Tiene solo 0,2 meq/L para neutralizar: es un agua sensible a la acidificación.'],
+      ['Al agregar Na₂CO₃ a un agua', ['suben la alcalinidad y el pH', 'sube la alcalinidad y baja el pH', 'baja la alcalinidad', 'solo cambia el sodio'], 'El CO₃²⁻ aporta dos equivalentes por mol y toma protones del agua.'],
+      ['100 mg/L de alcalinidad como CaCO₃ equivalen a', ['2 meq/L', '1 meq/L', '100 meq/L', '0,5 meq/L'], 'El peso equivalente del CaCO₃ es 50 mg/meq.'],
+      ['En un embalse con algas el pH sube durante el día porque', ['la fotosíntesis gasta CO₂', 'el sol evapora el ácido', 'las algas sueltan cal', 'el oxígeno es una base'], 'De noche la respiración devuelve el CO₂ y el pH baja otra vez.'],
+    ],
+    resuelto: () => { const c = Q.carbonato(180, 7.2, 25), a2 = Q.alcalinidadDe(c.Ct, 8.2, 25), d = a2 - 180; return { q: 'Un agua a 25 °C tiene pH 7,2 y 180 mg/L de alcalinidad como CaCO₃. Halla el bicarbonato, el CO₂ y la dosis de NaOH para subirla a pH 8,2 sin contacto con el aire.', pasos: [
+      ['Bicarbonato', 'A este pH casi toda la alcalinidad es HCO₃⁻.', `180 ÷ 50.043 = ${util(180 / 50043)} mol/L → ${num(c.HCO3 * 61017, 0)} mg/L`], ['CO₂', 'De la primera constante, pK₁ = 6,35:', `[CO₂] = [HCO₃⁻]·10^(6,35 − 7,2) = ${util(c.CO2)} mol/L → ${num(c.CO2 * 44009, 1)} mg/L`], ['Carbono total', 'No cambia, porque el recipiente está cerrado.', `<i>C</i><sub>T</sub> = ${util(c.Ct)} mol/L`], ['Alcalinidad a pH 8,2', 'Con el mismo carbono total y las nuevas fracciones:', `${num(a2, 1)} mg/L`], ['Dosis', 'El NaOH aporta un equivalente por mol: 40 mg por cada 50 mg de CaCO₃.', `(${num(a2, 1)} − 180) × 40/50 = ${num((d * 39.997) / 50.043, 1)} mg/L`],
+    ], r: `${num(c.HCO3 * 61017, 0)} mg/L de HCO₃⁻, ${num(c.CO2 * 44009, 1)} mg/L de CO₂ y ${num((d * 39.997) / 50.043, 1)} mg/L de NaOH, que convierten el CO₂ en bicarbonato.` }; },
     fuentes: ['stumm', 'snoeyink', 'plummer', 'benjamin', 'sawyer', 'standard'],
     escena: {
       cam: { az: 0.45, pol: 1.16, dist: 11, y: 1.7 },
       crear(T, g) {
-        const o = { T }, A = [4.6, 2.3, 2.6]; g.add(T.sombra(3.6)); const v = T.caja(A[0] + 0.12, 3.5, A[2] + 0.12, '#DDF3F7', { op: 0.1, rug: 0.06, lado: 2 }); v.position.y = 1.75; v.renderOrder = 4; const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(A[0] + 0.12, 3.5, A[2] + 0.12)), new THREE.LineBasicMaterial({ color: 0xbfe3ea, transparent: true, opacity: 0.5 })); e.position.y = 1.75; const a = T.caja(A[0], A[1], A[2], '#5FB9E0', { op: 0.34, rug: 0.12 }); a.position.y = A[1] / 2 + 0.03; a.renderOrder = 2; g.add(v, e, a);
-        const en = (c, r) => { const q = T.enjambre({ n: 190, r, color: c, caja: [A[0] - 0.1, A[1] - 0.06, A[2] - 0.1], y0: 0.05, vel: 0.55 }); g.add(q.obj); return q; }; o.q = [en('#F4F7F8', 0.085), en('#37B4F2', 0.095), en('#F6B73C', 0.095)];
-        o.aire = T.enjambre({ n: 26, r: 0.085, color: '#F4F7F8', caja: [A[0] - 0.1, 1.05, A[2] - 0.1], y0: A[1] + 0.12, vel: 0.9 }); g.add(o.aire.obj); o.fl = [T.flecha([0, 0, 0], [0, 0.95, 0], '#FFFFFF', 0.05), T.flecha([0, 0.95, 0], [0, 0, 0], '#FFFFFF', 0.05)]; o.fl.forEach((f) => { f.position.set(A[0] / 2 + 0.55, A[1] - 0.45, 0); g.add(f); }); o.et = T.etiqueta('CO₂', { alto: 0.42 }); o.et.position.set(A[0] / 2 + 0.55, A[1] + 0.85, 0); g.add(o.et); return o;
+        const o = { T }, A = [4.6, 2.3, 2.6]; g.add(T.sombra(3.6)); o.v = T.tanque([A[0] + 0.12, 3.5, A[2] + 0.12], { nivel: 0.66, color: '#5FB9E0', op: 0.34 }); g.add(o.v.g);
+        const en = (c, r) => { const q = T.enjambre({ n: 190, r, color: c, caja: [A[0] - 0.1, A[1] - 0.06, A[2] - 0.1], y0: 0.05, vel: 0.55 }); g.add(q.obj); return q; }; o.q = [en('#F4F7F8', 0.068), en('#37B4F2', 0.075), en('#F6B73C', 0.075)];
+        o.aire = T.enjambre({ n: 26, r: 0.068, color: '#F4F7F8', caja: [A[0] - 0.1, 1.05, A[2] - 0.1], y0: A[1] + 0.12, vel: 0.9 }); g.add(o.aire.obj); o.fl = [T.flecha([0, 0, 0], [0, 0.95, 0], '#FFFFFF', 0.04), T.flecha([0, 0.95, 0], [0, 0, 0], '#FFFFFF', 0.04)]; o.fl.forEach((f) => { f.position.set(A[0] / 2 + 0.55, A[1] - 0.45, 0); g.add(f); }); o.et = T.etiqueta('CO₂', { alto: 0.42 }); o.et.position.set(A[0] / 2 + 0.55, A[1] + 0.85, 0); g.add(o.et); return o;
       },
       actualizar(o, r) { const N = Math.min(185, 45 + 46 * Math.log2(1 + r.Ct * 1000)); r.a.forEach((x, i) => o.q[i].meta(x * N + (x > 0.004 ? 1 : 0))); o.fl[0].visible = r.veces > 1.15; o.fl[1].visible = r.veces < 0.87; o.et.visible = o.fl[0].visible || o.fl[1].visible; },
       animar(o, t, dt) { o.q.forEach((e) => e.mover(dt)); o.aire.mover(dt); const y = 1.85 + Math.sin(t * 2.4) * 0.1; o.fl.forEach((f) => { f.position.y = y; }); },

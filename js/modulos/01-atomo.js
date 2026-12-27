@@ -5,7 +5,8 @@
   const ESTABLES = '1 2|3 4|6 7|9|10 11|12 13|14 15|16 17 18|19|20 21 22|23|24 25 26|27|28 29 30|31|32 33 34 36|35 37|36 38 40|39 41|40 42 43 44 46 48|45|46 47 48 49 50|51|50 52 53 54|55|54 56 57 58|59|58 60 61 62 64|63 65|64 66 67 68 70|69 71|70 72 73 74 76|75|74 76 77 78 80 82|79 81|78 80 82 83 84 86'.split('|').map((x) => x.split(' ').map(Number));
   const carga = (q) => (q === 0 ? '' : (Math.abs(q) > 1 ? Math.abs(q) : '') + (q > 0 ? '+' : '−'));
   QUIM.modulo({
-    id: 'atomo', grupo: 'general', unidad: 'U1', orden: 1, corto: 'Átomos e iones', titulo: 'Átomos, isótopos e iones',
+    id: 'atomo', sim: 'At', grupo: 'general', unidad: 'U1', orden: 1, corto: 'Átomos e iones', titulo: 'Átomos, isótopos e iones',
+    claves: 'número atómico másico isótopo ion protón neutrón electrón configuración electrónica defecto de masa energía nuclear tritio deuterio',
     idea: 'El número atómico Z fija el elemento y su química; el número de neutrones distingue los isótopos y la diferencia entre protones y electrones da la carga del ion. La masa de un núcleo es menor que la suma de sus partículas: ese defecto de masa es la energía que lo mantiene unido.',
     controles: [
       { id: 'Z', et: 'Protones (Z)', min: 1, max: 36, paso: 1, ini: 8 },
@@ -49,17 +50,37 @@
       { t: 'Isótopos en hidrología', p: ['Los isótopos estables ²H y ¹⁸O del agua cambian de proporción al evaporarse y condensarse, y sirven para saber de dónde viene el agua de un acuífero o un río. El tritio (³H, vida media 12,3 años), producido por las pruebas nucleares de los años sesenta, permite estimar si un agua subterránea se recargó hace pocas décadas.'] },
     ],
     supuestos: ['El dibujo del átomo usa capas concéntricas (modelo de Bohr) solo para contar electrones; la descripción real son orbitales (módulo de orbitales).', 'Masas isotópicas de la evaluación AME2020 y abundancias de la biblioteca mendeleev.', 'La configuración sigue el orden de Aufbau con las excepciones conocidas del Cr, el Cu y algunos metales del período 5.', 'La energía de enlace se calcula con masas atómicas (los electrones se cancelan usando la masa del ¹H).'],
-    preguntas: ['¿Por qué el ³⁵Cl y el ³⁷Cl tienen casi la misma química pero distinta masa?', 'Escribe la configuración del Fe, del Fe²⁺ y del Fe³⁺. ¿Por qué el Fe³⁺ es más estable que el Fe²⁺ en agua oxigenada?', 'Con la curva de energía de enlace por nucleón, explica por qué el uranio se fisiona y el hidrógeno se fusiona.', '¿Qué información da el tritio sobre la edad del agua de un pozo?'],
+    preguntas: [
+      ['¿Por qué el ³⁵Cl y el ³⁷Cl tienen casi la misma química pero distinta masa?', 'Los dos tienen 17 protones y 17 electrones con la misma configuración, y la química la hacen los electrones. Se diferencian en dos neutrones, que solo cambian la masa (5,7 % más). Queda un efecto pequeño: los enlaces con el isótopo pesado vibran más despacio y cuesta un poco más romperlos.'],
+      ['Escribe la configuración del Fe, del Fe²⁺ y del Fe³⁺. ¿Por qué el Fe²⁺ pasa a Fe³⁺ en agua oxigenada?', 'Fe: [Ar] 3d⁶ 4s². Fe²⁺: [Ar] 3d⁶. Fe³⁺: [Ar] 3d⁵. El 3d⁵ semilleno ayuda, pero lo que decide es el oxígeno: su potencial (1,23 V) supera al del par Fe³⁺/Fe²⁺ (0,77 V), y el Fe³⁺ sale de la disolución al precipitar como Fe(OH)₃.'],
+      ['Con la curva de energía de enlace por nucleón, explica por qué el uranio se fisiona y el hidrógeno se fusiona.', 'El uranio tiene 7,6 MeV por nucleón y sus fragmentos, cerca de 8,5: al partirse, cada nucleón queda más ligado y sobran unos 200 MeV por núcleo. El hidrógeno no tiene energía de enlace, y al formar ⁴He llega a 7,07 MeV por nucleón. Los dos caminos van hacia el máximo de la curva, cerca del ⁵⁶Fe y el ⁶²Ni.'],
+      ['¿Qué información da el tritio sobre la edad del agua de un pozo?', 'Su vida media es de 12,3 años y su pico fue en 1963, por las pruebas nucleares. Si el agua no tiene tritio medible, se recargó antes de 1953 más o menos; si lo tiene, hay una parte reciente. Midiendo también el ³He que deja al decaer se calcula la edad.'],
+    ],
+    quiz: [
+      ['El ion ⁵⁶Fe³⁺ (Z = 26) tiene', ['26 protones, 30 neutrones y 23 electrones', '26 protones, 30 neutrones y 29 electrones', '23 protones, 33 neutrones y 26 electrones', '26 protones, 56 neutrones y 23 electrones'], 'N = 56 − 26 = 30. La carga 3+ dice que faltan tres electrones: 26 − 3 = 23. El número de protones no cambia.'],
+      ['El cobre natural tiene 69 % de ⁶³Cu y 31 % de ⁶⁵Cu. Su masa atómica queda', ['más cerca de 63 que de 65', 'justo en 64', 'más cerca de 65 que de 63', 'distinta en cada muestra de cobre'], 'Es un promedio ponderado: 0,69 × 62,93 + 0,31 × 64,93 = 63,55 u.'],
+      ['¿Cuál tiene la misma configuración que el argón?', ['Ca²⁺', 'Na⁺', 'Fe²⁺', 'Zn²⁺'], 'El calcio pierde sus dos electrones 4s y queda con 18. El Na⁺ queda como el neón; el Fe²⁺ y el Zn²⁺ conservan electrones 3d.'],
+      ['La masa de un núcleo de helio es menor que la suma de sus protones y neutrones porque', ['al formarse liberó energía, y con ella parte de su masa', 'los neutrones pierden su masa al unirse', 'no se cuenta la masa de los electrones', 'el núcleo es más denso que las partículas sueltas'], 'El defecto de masa, 0,0304 u, equivale a 28,3 MeV: la energía que haría falta para volver a separarlos.'],
+      ['El cobre neutro termina en 3d¹⁰ 4s¹ y no en 3d⁹ 4s² porque', ['con la subcapa d llena la energía total es menor', 'el 4s solo admite un electrón en los metales', 'el cobre siempre está como Cu⁺', 'el 3d se llena antes que el 4s en todos los átomos'], 'Las energías del 3d y del 4s son muy parecidas, y tener el 3d lleno compensa. Con el cromo pasa algo similar: 3d⁵ 4s¹.'],
+    ],
+    resuelto: () => { const { num } = F, n = Q.nucleo('O', 16), s = 8 * 1.007825 + 8 * 1.008665; return { q: 'Halla la energía de enlace por nucleón del oxígeno-16. Masas: ¹⁶O = 15,994915 u; ¹H = 1,007825 u; neutrón = 1,008665 u.', pasos: [
+      ['Contar las partículas', '8 protones y 8 neutrones. Se usa la masa del ¹H, que ya trae su electrón, porque la del ¹⁶O también incluye los suyos.'], ['Sumar las masas sueltas', '', `8 × 1,007825 + 8 × 1,008665 = ${num(s, 6)} u`], ['Restar la masa del átomo', '', `Δ<i>m</i> = ${num(s, 6)} − 15,994915 = ${num(s - 15.994915, 6)} u`], ['Pasar la masa a energía', 'Por <i>E</i> = <i>mc</i>², 1 u equivale a 931,494 MeV.', `<i>B</i> = ${num(s - 15.994915, 6)} × 931,494 = ${num(n.B, 1)} MeV`], ['Repartir entre los nucleones', '', `${num(n.B, 1)} ÷ 16 = ${num(n.BA, 2)} MeV`],
+    ], r: `${num(n.BA, 2)} MeV por nucleón. Por mol son ${num((n.B * 96.485) / 1000, 1)}·10⁹ kJ, millones de veces la energía de un enlace químico.` }; },
     fuentes: ['chang', 'brown', 'iupacPesos', 'ame', 'mendeleev'],
     escena: {
-      cam: { az: 0.5, pol: 1.05, dist: 12, y: 0 },
-      crear(T, g) { const o = { T, g, nuc: new THREE.Group(), ar: [], es: [], n: 0 }; g.add(o.nuc); for (let i = 0; i < 4; i++) { const a = new THREE.Group(), R = 1.75 + i * 0.85; const t = T.aro(R, 0.013, '#8FC3CF', { op: 0.55 }); t.rotation.x = Math.PI / 2; a.add(t); a.rotation.set(0.32 * (i % 2 ? -1 : 1) + i * 0.06, 0, 0.26 * (i - 1.5)); a.userData.R = R; g.add(a); o.ar.push(a); } return o; },
+      cam: { az: 0.5, pol: 1.12, dist: 10.4, y: 0, gira: 0.05 },
+      crear(T, g) {
+        const o = { T, g, nuc: new THREE.Group(), ca: [] }; g.add(o.nuc);
+        // Cada capa es una esfera translúcida; los electrones la recorren en planos distintos.
+        for (let i = 0; i < 4; i++) { const R = 1.45 + i * 0.78, q = new THREE.Group(), b = T.esfera(R, ['#8FD3E8', '#8FD3E8', '#8FD3E8', '#8FD3E8'][i], { op: 0.2, rug: 0.12, acabado: 'burbuja' }); b.renderOrder = 2 + i; b.userData.sinSombra = true; q.add(b); q.userData = { R, e: [] }; g.add(q); o.ca.push(q); }
+        return o;
+      },
       actualizar(o, r, p) {
         const T = o.T, n = p.Z + p.N; o.nuc.clear(); const k = 0.2 * Math.min(1, Math.cbrt(40 / Math.max(n, 1))) + 0.06, orden = Array.from({ length: n }, (_, i) => Math.floor(((i + 1) * p.Z) / n) > Math.floor((i * p.Z) / n));
-        orden.forEach((pr, i) => { const b = T.esfera(k, pr ? '#FF5C93' : '#AEBCC3', { rug: 0.35 }), q = n > 1 ? Math.cbrt(i + 0.3) * k * 0.92 : 0, y = 1 - (2 * ((i * 7) % n + 0.5)) / n, w = Math.sqrt(Math.max(0, 1 - y * y)), t = i * 2.39996; b.position.set(q * w * Math.cos(t), q * y, q * w * Math.sin(t)); o.nuc.add(b); });
-        o.ar.forEach((a, i) => { while (a.children.length > 1) a.remove(a.children[1]); const c = r.capas[i] || 0; a.visible = c > 0; for (let j = 0; j < c; j++) { const b = T.esfera(0.105, '#62C4F2', { emis: 0.35 }); b.userData.f = (j / c) * 6.28318; a.add(b); } });
+        orden.forEach((pr, i) => { const b = T.esfera(k, pr ? '#E8467F' : '#9FB0B8', { rug: 0.3 }), q = n > 1 ? Math.cbrt(i + 0.3) * k * 0.92 : 0, y = 1 - (2 * ((i * 7) % n + 0.5)) / n, w = Math.sqrt(Math.max(0, 1 - y * y)), t = i * 2.39996; b.position.set(q * w * Math.cos(t), q * y, q * w * Math.sin(t)); o.nuc.add(b); });
+        o.ca.forEach((q, i) => { q.userData.e.forEach((b) => q.remove(b)); q.userData.e = []; const c = r.capas[i] || 0; q.visible = c > 0; for (let j = 0; j < c; j++) { const b = T.esfera(0.085, '#7FE3FF', { emis: 0.9 }); b.userData = { f: (j / c) * 6.28318 + i, inc: Math.acos(1 - (2 * (j + 0.5)) / c), nod: j * 2.39996 }; q.add(b); q.userData.e.push(b); } });
       },
-      animar(o, t) { o.nuc.rotation.y = t * 0.25; o.ar.forEach((a, i) => a.children.forEach((b, j) => { if (j) { const w = b.userData.f + t * (0.9 / (i + 1)); b.position.set(a.userData.R * Math.cos(w), 0, a.userData.R * Math.sin(w)); } })); },
+      animar(o, t) { o.nuc.rotation.y = t * 0.25; o.ca.forEach((q, i) => q.userData.e.forEach((b) => { const u = b.userData, w = u.f + t * (1.1 / (i + 1)), R = q.userData.R, x = R * Math.cos(w), y = R * Math.sin(w), ci = Math.cos(u.inc), si = Math.sin(u.inc), cn = Math.cos(u.nod), sn = Math.sin(u.nod); b.position.set(x * cn - y * ci * sn, y * si, x * sn + y * ci * cn); })); },
     },
   });
 })();

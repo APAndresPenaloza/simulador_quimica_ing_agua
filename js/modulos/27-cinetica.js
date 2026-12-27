@@ -3,7 +3,8 @@
   const { motor: Q, formato: F } = QUIM, { num, util } = F;
   const UN = { 0: 'mol/(L·min)', 1: '1/min', 2: 'L/(mol·min)' }, LIN = { 0: '[A]', 1: 'ln [A]', 2: '1/[A]' };
   QUIM.modulo({
-    id: 'cinetica', grupo: 'general', unidad: 'U6', comp: 1, orden: 9.5, corto: 'Cinética química', titulo: 'Cinética: leyes de velocidad, vida media y Arrhenius',
+    id: 'cinetica', sim: 'k', grupo: 'general', unidad: 'U6', comp: 1, orden: 9.5, corto: 'Cinética química', titulo: 'Cinética: leyes de velocidad, vida media y Arrhenius',
+    claves: 'velocidad de reacción orden vida media arrhenius energía de activación catalizador constante primer orden segundo orden',
     idea: 'La velocidad de una reacción depende de las concentraciones según su orden y de la temperatura según la energía de activación; la termodinámica dice si ocurre, la cinética dice cuándo.',
     controles: [
       { id: 'n', et: 'Orden de la reacción respecto a A', tipo: 'lista', ini: 1, ops: [[0, 'Orden cero'], [1, 'Primer orden'], [2, 'Segundo orden']] },
@@ -59,12 +60,37 @@
       { t: 'Cinética en ingeniería del agua', p: ['La demanda bioquímica de oxígeno sigue una cinética de primer orden (L = L₀e<sup>−kt</sup>, con k ≈ 0,23 d⁻¹ a 20 °C); el decaimiento del cloro en la red, la inactivación de microorganismos (ley de Chick) y la oxidación del hierro también se modelan así. La corrección por temperatura que usan los ingenieros, k<sub>T</sub> = k₂₀·θ<sup>T−20</sup> con θ ≈ 1,047 para la DBO, es una forma práctica de la ecuación de Arrhenius.'] },
     ],
     supuestos: ['Una sola especie A determina la velocidad; para leyes con varios reactivos se puede usar un exceso del otro (seudoorden).', 'Ea y el factor A no cambian con la temperatura en el intervalo considerado.', 'Temperatura constante durante la reacción (reactor isotérmico) y volumen constante.', 'Las partículas de la escena son ilustrativas: la proporción de reactivo y producto sí sale del cálculo.'],
-    preguntas: ['Tienes [A] contra t de un experimento. ¿Cómo decides el orden sin conocer k?', '¿Por qué la vida media de primer orden sirve para fechar con carbono 14 y la de segundo orden no?', 'Si la DBO de un río a 20 °C tiene k = 0,23 d⁻¹, ¿cuánto vale a 28 °C con θ = 1,047? Compara con Arrhenius.', 'Un catalizador aumenta la velocidad 1000 veces a 25 °C. ¿Cuánto bajó la energía de activación?'],
+    preguntas: [
+      ['Tienes [A] contra t de un experimento. ¿Cómo decides el orden sin conocer k?', 'Se grafican [A], ln[A] y 1/[A] contra t: la que sale recta indica orden 0, 1 o 2. También sirven las vidas medias sucesivas: se reducen a la mitad en orden 0, son iguales en orden 1 y se duplican en orden 2.'],
+      ['¿Por qué la vida media de primer orden sirve para fechar con carbono 14 y la de segundo orden no?', 'En primer orden t½ = ln 2/k y no depende de cuánto había: basta la fracción que queda. En segundo orden t½ = 1/(k[A]₀), y habría que conocer la cantidad inicial.'],
+      ['Si la DBO de un río a 20 °C tiene k = 0,23 d⁻¹, ¿cuánto vale a 28 °C con θ = 1,047? Compara con Arrhenius.', '0,23 × 1,047⁸ = 0,33 d⁻¹. Con Arrhenius se obtiene lo mismo si la energía de activación es de unos 34 kJ/mol: en intervalos pequeños las dos ecuaciones son equivalentes.'],
+      ['Un catalizador aumenta la velocidad 1.000 veces a 25 °C. ¿Cuánto bajó la energía de activación?', 'ΔEa = RT ln 1.000 = 8,314 × 298 × 6,91 = 17 kJ/mol, si el factor A no cambia. Una diferencia pequeña en energía es enorme en velocidad porque va en un exponente.'],
+    ],
+    quiz: [
+      ['La reacción 2A + B → C tiene <i>v</i> = <i>k</i>[A][B]. Su orden global es', ['2', '3', '1', '0'], 'Se suman los exponentes de la ley de velocidad, que salen del experimento y no de los coeficientes.'],
+      ['En una reacción de primer orden, después de tres vidas medias queda', ['12,5 %', '33 %', '25 %', '6,25 %'], '½ × ½ × ½ = 1/8.'],
+      ['Al subir la temperatura la velocidad crece sobre todo porque', ['más moléculas superan la energía de activación', 'baja la energía de activación de la reacción', 'hay el doble de choques entre las moléculas', 'cambia el orden de la reacción al calentar'], 'Diez grados aumentan los choques un 2 %, pero la fracción con energía suficiente puede duplicarse.'],
+      ['Un catalizador', ['abre un camino con menor energía de activación', 'aumenta la constante de equilibrio', 'aporta la energía que falta para reaccionar', 'se gasta en la reacción como un reactivo'], 'Se recupera al final y acelera por igual la reacción directa y la inversa.'],
+      ['La constante de una reacción de segundo orden tiene unidades de', ['L/(mol·s)', 's⁻¹', 'mol/(L·s)', 'L²/(mol²·s)'], 'Al multiplicarla por (mol/L)² debe dar mol/(L·s).'],
+    ],
+    resuelto: () => { const k = Math.log(1.2 / 0.9) / 3, t = Math.log(1.2 / 0.3) / k, k3 = Q.arrhenius(k, 20, 45, 30); return { q: 'El cloro libre de un tanque a 20 °C baja de 1,20 a 0,90 mg/L en 3,0 h, con cinética de primer orden. ¿Cuándo llega a 0,30 mg/L? ¿Y si el agua está a 30 °C, con Ea = 45 kJ/mol?', pasos: [
+      ['Constante a 20 °C', '', `<i>k</i> = ln(1,20/0,90) ÷ 3,0 = ${num(k, 4)} h⁻¹`], ['Tiempo hasta 0,30 mg/L', '', `<i>t</i> = ln(1,20/0,30) ÷ ${num(k, 4)} = ${num(t, 1)} h`], ['Constante a 30 °C', 'Con la ecuación de Arrhenius entre 293 y 303 K.', `<i>k</i> = ${num(k, 4)}·exp[(45.000/8,314)(1/293,15 − 1/303,15)] = ${num(k3, 4)} h⁻¹`], ['Nuevo tiempo', '', `ln 4 ÷ ${num(k3, 4)} = ${num(Math.log(4) / k3, 1)} h`],
+    ], r: `${num(t, 1)} h a 20 °C y ${num(Math.log(4) / k3, 1)} h a 30 °C: en clima cálido el residual dura casi la mitad y puede hacer falta volver a clorar en la red.` }; },
+    practica: {
+      titulo: 'Decoloración de un colorante con hipoclorito', objetivo: 'Hallar el orden y la constante de velocidad siguiendo la absorbancia de un colorante de alimentos.',
+      materiales: ['Colorante azul de alimentos, solución de absorbancia cercana a 0,8', 'Hipoclorito diluido, 0,05 % de cloro', 'Espectrofotómetro o colorímetro a 630 nm', 'Celdas de 1 cm, pipetas y cronómetro', 'Baño a 35 °C para la segunda parte'],
+      seguridad: ['El hipoclorito mancha la ropa e irrita: gafas y guantes.', 'No lo mezcles con ácidos ni con amoníaco: salen gases tóxicos.', 'Los residuos van al desagüe con mucha agua.'],
+      pasos: ['Lee la absorbancia del colorante con el mismo volumen de agua que usarás de hipoclorito: es A₀.', 'Mezcla en la celda 2,0 mL de colorante y 1,0 mL de hipoclorito, y arranca el cronómetro.', 'Lee la absorbancia cada 30 s durante 4 minutos.', 'Grafica A, ln A y 1/A contra el tiempo, y elige la recta.', 'Repite con el doble de hipoclorito y a 35 °C.'],
+      registro: { cols: ['Tiempo (s)', 'Absorbancia', 'ln A', '1/A'], filas: [['0'], ['30'], ['60'], ['90'], ['120'], ['180'], ['240']] },
+      calculo: { titulo: 'Constante con cuatro lecturas', campos: [['t1', 'Tiempo 1', 's', 0], ['A1', 'Absorbancia 1', '', 0.8], ['t2', 'Tiempo 2', 's', 60], ['A2', 'Absorbancia 2', '', 0.57], ['t3', 'Tiempo 3', 's', 120], ['A3', 'Absorbancia 3', '', 0.4], ['t4', 'Tiempo 4', 's', 180], ['A4', 'Absorbancia 4', '', 0.283]], formula: 'ln <i>A</i> = ln <i>A</i>₀ − <i>k·t</i>', f(v) { const t = [v.t1, v.t2, v.t3, v.t4], A = [v.A1, v.A2, v.A3, v.A4]; if (A.some((a) => !(a > 0)) || new Set(t).size < 4) throw new Error('Las absorbancias deben ser mayores que cero y los tiempos, distintos.'); const r1 = Q.recta(t, A.map(Math.log)), r2 = Q.recta(t, A.map((a) => 1 / a)); return [['Constante de primer orden', -r1.b, 's⁻¹', { cifras: 3 }], ['R² de ln A', r1.r2, '', { d: 4 }], ['R² de 1/A', r2.r2, '', { d: 4 }], ['Vida media', r1.b < 0 ? Math.LN2 / -r1.b : 'no baja', r1.b < 0 ? 's' : '', { d: 0 }]]; } },
+      analisis: ['¿Cuál gráfica da la mejor recta? ¿Qué orden indica?', 'Al duplicar el hipoclorito, ¿cuánto cambia la constante? ¿Qué orden tiene respecto a él?', 'Con las constantes a dos temperaturas, halla la energía de activación.'],
+      errores: ['Arrancar el cronómetro después de mezclar.', 'Usar absorbancias mayores que 1,5, donde la ley de Beer falla.'], fuentes: ['chang', 'atkins'],
+    },
     fuentes: ['chang', 'brown', 'atkins', 'arrhenius', 'metcalf'],
     escena: {
-      cam: { az: 0.5, pol: 1.15, dist: 9, y: 1.4 },
-      crear(T3, g) { const o = { T: T3, g }; const v = T3.caja(4, 3, 3, '#DDF3F7', { op: 0.1, rug: 0.06, lado: 2 }); v.position.y = 1.5; v.renderOrder = 4; g.add(v, T3.sombra(3)); o.a = T3.enjambre({ n: 160, r: 0.1, color: '#4C7DF0', caja: [3.9, 2.9, 2.9], y0: 0.05, vel: 1 }); o.b = T3.enjambre({ n: 160, r: 0.08, color: '#FF5C9A', caja: [3.9, 2.9, 2.9], y0: 0.05, vel: 1 }); g.add(o.a.obj, o.b.obj); return o; },
-      actualizar(o, r, p) { const f = 1 - r.conv / 100; o.a.meta(160 * f); o.b.meta(160 * (1 - f)); o.vel = Math.sqrt((p.T1 + 273.15) / 298) * 1.1; },
+      cam: { az: 0.5, pol: 1.17, dist: 9.6, y: 1.6 },
+      crear(T3, g) { const o = { T: T3, g }; const b = T3.placa(4.4, 0.24, 3.4, '#8FA0A8', { rug: 0.4, met: 0.3 }); b.position.y = -0.15; o.v = T3.tanque([4, 3, 3], { agua: false }); g.add(o.v.g, b, T3.sombra(3.3)); o.a = T3.enjambre({ n: 160, r: 0.085, color: '#4C7DF0', caja: [3.9, 2.9, 2.9], y0: 0.05, vel: 1 }); o.b = T3.enjambre({ n: 160, r: 0.075, color: '#FF5C9A', caja: [3.9, 2.9, 2.9], y0: 0.05, vel: 1 }); g.add(o.a.obj, o.b.obj); o.et = T3.etiqueta('', { alto: 0.38, fondo: true }); o.et.position.set(0, 3.55, 0); g.add(o.et); return o; },
+      actualizar(o, r, p) { const f = 1 - r.conv / 100; o.a.meta(160 * f); o.b.meta(160 * (1 - f)); o.vel = Math.sqrt((p.T1 + 273.15) / 298) * 1.1; o.et.texto(`${num(r.conv, 1)} % convertido`); },
       animar(o, t, dt) { o.a.vel = o.b.vel = o.vel || 1; o.a.mover(dt); o.b.mover(dt); },
     },
   });

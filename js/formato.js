@@ -42,7 +42,7 @@
   const leer = (t, c) => { const l = lecturas(t), d = c ? l.filter((x) => x >= c.min && x <= c.max) : l; return d.length ? d[0] : l.length ? l[0] : NaN; };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /** Pasa CO₂ y Ca²⁺ a subíndices y superíndices de HTML. */
-  const rico = (s) => String(s ?? '').replace(/([A-Za-z₀-₉])–(?=[A-Z])/g, '$1–\u2060').replace(/(\d) (?=%|°C|mg\/|g\b|mL\b|L\b|kJ\b|km\b)/g, '$1\u00a0').replace(/[₀-₉]+/g, (m) => `<sub>${[...m].map((c) => DSUB.indexOf(c)).join('')}</sub>`).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, (m) => `<sup>${[...m].map((c) => (c === '⁺' ? '+' : c === '⁻' ? '−' : DSUP.indexOf(c))).join('')}</sup>`);
+  const rico = (s) => String(s ?? '').replace(/([A-Za-z₀-₉])–(?=[A-Z])/g, '$1–\u2060').replace(/(\d) (?=%|°C|mg\/|g\b|mL\b|L\b|kJ\b|km\b)/g, '$1\u00a0').replace(/[₀-₉]+/g, (m) => `<sub>${[...m].map((c) => DSUB.indexOf(c)).join('')}</sub>`).replace(/[ₐₑₗₙ]/g, (c) => `<sub>${{ 'ₐ': 'a', 'ₑ': 'e', 'ₗ': 'L', 'ₙ': 'n' }[c]}</sub>`).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, (m) => `<sup>${[...m].map((c) => (c === '⁺' ? '+' : c === '⁻' ? '−' : DSUP.indexOf(c))).join('')}</sup>`);
   const plano = (s) => String(s ?? '').replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '');
   /** cuantos(1, 'protón', 'protones') → «1 protón». */
   const cuantos = (n, uno, varios) => `${num(n, 0)} ${n === 1 ? uno : varios}`;

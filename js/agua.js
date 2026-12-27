@@ -143,6 +143,23 @@
   /** Curva de ruptura con el modelo de Thomas en volúmenes de lecho: C/C0 = 1/(1 + exp(N·(1 − BV/BV50))). N fija la pendiente (ilustrativa). */
   const ruptura = (bv, BV50, N = 14) => 1 / (1 + Math.exp(N * (1 - bv / BV50)));
 
+  // ====================================================================== Lluvia y calcita con aire (sistema abierto)
+  /** Alcalinidad (mg/L CaCO₃) de una lluvia: cationes básicos menos aniones de ácido fuerte, todo en mg/L. Negativa si hay ácido libre. */
+  const alcLluvia = ({ SO4 = 0, NO3 = 0, Cl = 0, NH4 = 0, Ca = 0, Na = 0 }) => EQ * ((2 * Ca) / 40.078 + Na / 22.99 + NH4 / 18.039 - (2 * SO4) / 96.06 - NO3 / 62.004 - Cl / 35.45);
+  /** Agua en equilibrio con calcita y con un aire de presión parcial pco2 (atm); alc0 es la alcalinidad con que llega (mg/L CaCO₃). */
+  function calcitaAbierta({ t = 25, pco2 = 4.3e-4, alc0 = 0, I = 0 } = {}) {
+    const k = Q.constCarbonato(t), g1 = Q.gamma(1, I), g2 = Q.gamma(2, I), KH = 10 ** -k.pKH, K1 = 10 ** -k.pK1, K2 = 10 ** -k.pK2, Ks = 10 ** -k.pKs, Kw = 10 ** -k.pKw, co2 = KH * pco2;
+    const est = (pH) => { const h = 10 ** -pH, HCO3 = (K1 * co2) / h / g1, CO3 = (K1 * K2 * co2) / (h * h) / g2, Ca = Ks / (CO3 * g2 * g2), OH = Kw / h / g1; return { h, HCO3, CO3, Ca, OH, f: 2 * Ca + alc0 / EQ / 1000 + h / g1 - HCO3 - 2 * CO3 - OH }; };
+    const pH = Q.biseccion((x) => est(x).f, 4, 11), e = est(pH); return { pH, Ca: e.Ca * 40078, alc: (e.HCO3 + 2 * e.CO3 + e.OH - e.h) * EQ * 1000, HCO3: e.HCO3 * 61016, disuelve: e.Ca * 100087 };
+  }
+
+  // ====================================================================== Demanda química de oxígeno
+  /** Oxígeno teórico para llevar CₙHₐO_bN_c hasta CO₂, H₂O y NH₃: g O₂ por g y coeficientes de la reacción. */
+  function dqoTeorica(f) { const e = Q.analizar(f).el, n = e.C || 0, a = e.H || 0, b = e.O || 0, c = e.N || 0; for (const x in e) if (!['C', 'H', 'O', 'N', 'K', 'Na'].includes(x)) err('Escribe un compuesto con C, H, O y N.'); if (!n) err('El compuesto no tiene carbono.'); const m = (e.K || 0) + (e.Na || 0), o2 = n + (a + m) / 4 - b / 2 - (3 * c) / 4, M = Q.masaMolar(f); if (!(o2 > 0)) err('Ese compuesto ya está oxidado: no consume oxígeno.'); return { o2, M, dqo: (o2 * 31.998) / M, cot: (n * 12.011) / M, eox: (2 * b + 3 * c - a - m) / n, n, a, b, c }; }
+  /** DQO (mg/L) por reflujo cerrado con dicromato: A mL de FAS en el blanco, B en la muestra, N normalidad del FAS, V mL de muestra (Standard Methods 5220 C). */
+  const dqoTitulacion = (A, B, N, V) => ((A - B) * N * 8000) / V;
+
+  Object.assign(Q, { alcLluvia, calcitaAbierta, dqoTeorica, dqoTitulacion });
   Object.assign(Q, {
     titulacionAlcalinidad, relacionesPT, especiesAlcalinidad, pKaAmonio, fraccionNH3, NITRO, FACTOR_N, FE, pourbaixHierro, REFERENCIAS,
     henry, presionParcial, saturacionGas, henryAdim, kLa, aireacion, metalTotal, pHMinimo, intervaloBajo,

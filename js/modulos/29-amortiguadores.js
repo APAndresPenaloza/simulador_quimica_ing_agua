@@ -8,7 +8,8 @@
     amonio: ['NH4+', 0, 'NH4^+', 'NH3', 'Amonio / amoníaco'], hipocloroso: ['HClO', 0, 'HClO', 'ClO^-', 'Ácido hipocloroso / hipoclorito'],
   };
   QUIM.modulo({
-    id: 'amortiguadores', grupo: 'general', unidad: 'U6', orden: 8.5, corto: 'Amortiguadores', titulo: 'Disoluciones amortiguadoras y capacidad amortiguadora',
+    id: 'amortiguadores', sim: 'β', grupo: 'general', unidad: 'U6', orden: 8.5, corto: 'Amortiguadores', titulo: 'Disoluciones amortiguadoras y capacidad amortiguadora',
+    claves: 'buffer tampón solución reguladora henderson hasselbalch capacidad amortiguadora fosfato acetato amonio par conjugado',
     idea: 'Un par ácido-base conjugado en concentraciones parecidas resiste los cambios de pH: el ácido gasta la base que llega y la base gasta el ácido. Resiste más cuanto más concentrado está y cuanto más cerca está el pH del pKa.',
     controles: [
       { id: 'par', et: 'Par ácido-base conjugado', tipo: 'lista', ini: 'fosfato', ops: Object.entries(PAR).map(([k, v]) => [k, `${v[4]} (pKa ${num(D.ACIDOS[v[0]].pKa[v[1]], 2)})`]) },
@@ -64,13 +65,38 @@
       { t: 'Amortiguadores en el agua y en la vida', p: ['El sistema carbonato es el amortiguador natural de ríos, lagos y de la sangre (pH 7,4 con razón bicarbonato/CO₂ de 20). El fosfato amortigua dentro de las células y en los medios de cultivo; el par HClO/ClO⁻ (pKa 7,5) decide qué fracción del cloro desinfecta. En una planta, la alcalinidad del agua cruda es su capacidad amortiguadora frente al coagulante.'] },
     ],
     supuestos: ['Actividades iguales a las concentraciones (γ = 1); con fuerza iónica alta los pKa efectivos bajan algunas décimas.', 'Temperatura de 25 °C, pKw = 14 y pKa de D.ACIDOS.', 'Las formas se agregan como sales de sodio o como cloruros, que solo aportan iones espectadores.', 'Sistema cerrado: en el par carbónico no se pierde CO₂ al aire.'],
-    preguntas: ['¿Por qué un amortiguador de acetato 0,002 M se rompe con 2 mmol/L de HCl y uno 0,1 M casi no se mueve?', 'Quieres un amortiguador de pH 9. ¿Qué par de la lista eliges y por qué?', 'En la sangre la razón HCO₃⁻/H₂CO₃ es 20 y el pKa 6,1. ¿Por qué amortigua bien aunque el pH esté 1,3 unidades por encima del pKa?', 'Con el diagrama log C–pH, ¿en qué forma está casi todo el fosfato de un agua a pH 8?'],
+    preguntas: [
+      ['¿Por qué un amortiguador de acetato 0,002 mol/L se rompe con 2 mmol/L de HCl y uno 0,1 mol/L casi no se mueve?', 'En el primero el ácido gasta todo el acetato y el pH cae al de una solución de ácido. En el segundo, con 0,05 de cada especie, solo convierte el 4 % y el pH baja 0,03.'],
+      ['Quieres un amortiguador de pH 9. ¿Qué par de la lista eliges y por qué?', 'NH₄⁺/NH₃, con pKa 9,25, a menos de una unidad del pH que buscas. La razón [NH₃]/[NH₄⁺] debe ser 10^(9 − 9,25) = 0,56.'],
+      ['En la sangre la razón HCO₃⁻/H₂CO₃ es 20 y el pKa 6,1. ¿Por qué amortigua bien aunque el pH esté 1,3 unidades por encima del pKa?', 'Porque es un sistema abierto. El ácido que llega convierte bicarbonato en CO₂, que se exhala en lugar de acumularse, y los riñones reponen el HCO₃⁻.'],
+      ['Con el diagrama log C–pH, ¿en qué forma está casi todo el fosfato de un agua a pH 8?', 'Como HPO₄²⁻: el 86 %. El 14 % restante es H₂PO₄⁻, y el PO₄³⁻ no llega a 0,01 %. La razón sale de pH − pKa₂ = 8 − 7,21.'],
+    ],
+    quiz: [
+      ['Un amortiguador resiste mejor cuando', ['pH = pKa y la concentración es alta', 'pH = 7 y la concentración es baja', 'hay mucho más ácido que base', 'solo está la base conjugada'], 'La capacidad es máxima con partes iguales y crece en proporción a la concentración total.'],
+      ['Se mezclan volúmenes iguales de ácido acético 0,2 mol/L y NaOH 0,1 mol/L. Queda', ['un amortiguador de pH 4,76', 'acetato de sodio, pH 8,9', 'ácido acético, pH 2,7', 'agua con sal, pH 7'], 'La base convierte la mitad del ácido en acetato: quedan en partes iguales.'],
+      ['Al diluir diez veces un amortiguador, su pH', ['casi no cambia, pero resiste diez veces menos', 'sube una unidad y resiste lo mismo', 'baja una unidad y resiste lo mismo', 'llega a 7 y deja de resistir'], 'La razón base/ácido es la misma. Lo que baja es la cantidad para neutralizar.'],
+      ['¿Cuál pareja no forma un amortiguador?', ['HCl y NaCl', 'NH₄Cl y NH₃', 'NaH₂PO₄ y Na₂HPO₄', 'NaHCO₃ y Na₂CO₃'], 'El Cl⁻ es una base tan débil que no toma protones: no neutraliza nada.'],
+      ['Para trabajar a pH 7,2 conviene el par', ['H₂PO₄⁻/HPO₄²⁻', 'CH₃COOH/CH₃COO⁻', 'NH₄⁺/NH₃', 'HF/F⁻'], 'Su pKa es 7,21. Los otros valen 4,76; 9,25 y 3,2.'],
+    ],
+    resuelto: () => { const r = 10 ** 0.24, b = (0.1 * r) / (1 + r), a = 0.1 - b, p = 4.76 + Math.log10((b - 0.01) / (a + 0.01)); return { q: 'Prepara 1 L de amortiguador de acetato de pH 5,00 con 0,100 mol/L en total (pKa = 4,76) y halla su pH después de agregar 10 mmol de HCl.', pasos: [
+      ['Razón entre base y ácido', '', `[A⁻]/[HA] = 10^(5,00 − 4,76) = ${num(r, 2)}`], ['Repartir 0,100 mol', '', `[A⁻] = 0,100 × ${num(r, 2)}/${num(1 + r, 2)} = ${num(b, 4)};   [HA] = ${num(a, 4)} mol/L`], ['Cómo prepararlo', 'Se disuelven 0,100 mol de ácido acético y se neutraliza una parte con NaOH.', `NaOH = ${num(b * 1000, 1)} mmol = ${num(b * 40, 2)} g`], ['Agregar el HCl', 'Cada mol de H⁺ convierte un A⁻ en HA.', `[A⁻] = ${num(b - 0.01, 4)};   [HA] = ${num(a + 0.01, 4)}`], ['Nuevo pH', '', `4,76 + log(${num(b - 0.01, 4)}/${num(a + 0.01, 4)}) = ${num(p, 2)}`],
+    ], r: `El pH baja de 5,00 a ${num(p, 2)}. En agua pura, el mismo ácido lo habría llevado a 2,00.` }; },
+    practica: {
+      titulo: 'Capacidad amortiguadora de tres aguas', objetivo: 'Comparar cuánto cambia el pH de agua destilada, agua de la llave y un amortiguador de fosfato al agregar el mismo ácido.',
+      materiales: ['Agua destilada, agua de la llave y amortiguador de fosfato 0,01 mol/L de pH 7', 'HCl 0,0100 mol/L', 'pH-metro calibrado a pH 4 y 7', 'Bureta o jeringa de 10 mL', 'Vasos de 250 mL y agitador'],
+      seguridad: ['El HCl 0,01 mol/L irrita los ojos: usa gafas.', 'Enjuaga el electrodo entre muestras.', 'Las soluciones van al desagüe con agua.'],
+      pasos: ['Pon 100 mL de agua destilada en un vaso, agita y mide el pH.', 'Agrega HCl de 0,5 en 0,5 mL hasta 10 mL, y anota el pH cada vez que se estabilice.', 'Repite con el agua de la llave y con el amortiguador.', 'Grafica pH contra mmol de ácido por litro.', 'Halla la pendiente en la zona plana: su inverso es la capacidad amortiguadora.'],
+      registro: { cols: ['HCl agregado (mL)', 'pH, destilada', 'pH, llave', 'pH, fosfato'], filas: [['0'], ['0,5'], ['1,0'], ['2,0'], ['4,0'], ['6,0'], ['8,0'], ['10,0']] },
+      calculo: { campos: [['V', 'Volumen de muestra', 'mL', 100], ['C', 'Concentración del HCl', 'mol/L', 0.01], ['v', 'HCl agregado', 'mL', 4], ['p1', 'pH antes', '', 7.6], ['p2', 'pH después', '', 7.1]], formula: '<i>β</i> = (<i>C·v/V</i>)/|ΔpH|', f(v) { const d = Math.abs(v.p1 - v.p2), a = (1000 * v.C * v.v) / v.V; if (!(d > 0) || !(v.V > 0)) throw new Error('El pH debe cambiar y el volumen debe ser mayor que cero.'); return [['Ácido agregado', a, 'mmol/L', { d: 3 }], ['Cambio de pH', d, '', { d: 2 }], ['Capacidad amortiguadora', a / d, 'mmol/L por unidad de pH', { principal: 1 }]]; } },
+      analisis: ['¿Qué especie del agua de la llave neutraliza el ácido?', '¿Por qué el pH del agua destilada recién sacada no es 7?', '¿Qué agua conviene para un acuario y por qué?'],
+      errores: ['Leer el pH antes de que se estabilice.', 'Usar un pH-metro sin calibrar.'], fuentes: ['harris', 'snoeyink'],
+    },
     fuentes: ['harris', 'snoeyink', 'stumm', 'chang', 'benjamin'],
     escena: {
-      cam: { az: 0.55, pol: 1.2, dist: 9.5, y: 2.6 },
-      crear(T3, g) { const o = { T: T3, g }; o.v = T3.vaso({ r: 1.25, h: 2.5 }); o.v.nivel(0.65); g.add(o.v.g); o.b = T3.bureta({ y: 3, h: 3.2 }); g.add(o.b.g); o.gota = T3.esfera(0.06, '#E5484D', { op: 0.9, propio: true }); g.add(o.gota); return o; },
-      actualizar(o, r, p) { o.v.tinte(QUIM.colorPH(r.pH), 0.62); o.b.nivel(Math.max(0.02, 1 - Math.abs(p.b) / 220)); o.gota.material.color.copy(o.T.col(p.b < 0 ? '#E5484D' : '#4C7DF0')); o.gota.visible = p.b !== 0; },
-      animar(o, t) { const k = (t * 0.8) % 1; o.gota.position.set(0, 2.95 - k * 1.2, 0); },
+      cam: { az: 0.36, pol: 1.3, dist: 13.4, y: 3.05, ancho: 6.8 },
+      crear(T3, g) { const o = { T: T3, g, k: T3.titulador(g, { vaso: true, r: 1.2, cap: 250, medidor: 'pH-metro' }) }; g.position.x = -0.6; o.k.v.nivel(0.65); return o; },
+      actualizar(o, r, p) { const { v, b, m, gota } = o.k, c = p.b < 0 ? '#E5484D' : '#4C7DF0'; v.tinte(QUIM.colorPH(r.pH), 0.62); b.volumen(Math.abs(p.b)); b.tinte(p.b === 0 ? '#BFE3F2' : QUIM.mezcla('#BFE3F2', c, 0.45), 0.66); gota.material.color.copy(o.T.col(c)); o.k.activo = p.b !== 0; m.texto(num(r.pH, 2), 'pH'); },
+      animar(o, t) { o.k.animar(t); },
     },
   });
   function especie(id, i) { const L = { CH3COOH: ['CH3COOH', 'CH3COO^-'], H2CO3: ['H2CO3', 'HCO3^-', 'CO3^2-'], H3PO4: ['H3PO4', 'H2PO4^-', 'HPO4^2-', 'PO4^3-'], 'NH4+': ['NH4^+', 'NH3'], HClO: ['HClO', 'ClO^-'] }; return (L[id] || [])[i] || `especie ${i}`; }

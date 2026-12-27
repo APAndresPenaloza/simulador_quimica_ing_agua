@@ -7,7 +7,8 @@
   const nombre = (f) => NOMBRE[Q.analizar(f).txt] || '';
   const enteros = (p, n) => { const v = String(p.co || '').split(',').map(Number); return v.length === n && v.every((x) => x >= 1 && x <= 30) ? v : Array(n).fill(1); };
   QUIM.modulo({
-    id: 'reacciones', grupo: 'general', unidad: 'U3', orden: 5, corto: 'Balancear reacciones', titulo: 'Balancear reacciones',
+    id: 'reacciones', sim: 'Rx', grupo: 'general', unidad: 'U3', orden: 5, corto: 'Balancear reacciones', titulo: 'Balancear reacciones',
+    claves: 'balanceo coeficientes ecuación iónica neta tipos de reacción síntesis descomposición desplazamiento combustión matriz espacio nulo',
     idea: 'Balancear una ecuación es conservar cada elemento y la carga eléctrica. Los coeficientes forman el espacio nulo de la matriz de composición y se escalan a los enteros más pequeños; según lo que cambia, la reacción es de síntesis, descomposición, desplazamiento, metátesis, combustión, neutralización, precipitación u óxido-reducción.',
     controles: [
       { id: 'rx', et: 'Reacción', tipo: 'lista', ini: 'alumbre', ops: D.REACCIONES.map((x) => [x.id, x.n]).concat([['libre', 'Escribir otra…']]), al: () => ({ co: '' }) },
@@ -61,24 +62,40 @@
       { t: 'Reacciones del tratamiento de agua', p: ['La coagulación con sulfato de aluminio consume alcalinidad: Al₂(SO₄)₃ + 6 HCO₃⁻ → 2 Al(OH)₃ + 3 SO₄²⁻ + 6 CO₂. El cloro gaseoso se hidroliza: Cl₂ + H₂O → HOCl + H⁺ + Cl⁻. El hierro ferroso se oxida con el oxígeno del aire: 4 Fe²⁺ + O₂ + 10 H₂O → 4 Fe(OH)₃ + 8 H⁺. La cal ablanda el agua: Ca(HCO₃)₂ + Ca(OH)₂ → 2 CaCO₃ + 2 H₂O. Cada coeficiente se traduce en una dosis o en un subproducto que el operador debe prever.'] },
     ],
     supuestos: ['Las ecuaciones se balancean con el espacio nulo de la matriz de composición (átomos y carga); si su dimensión es mayor que uno, se avisa.', 'Los coeficientes se expresan como los enteros más pequeños.', 'La balanza compara la suma de masas molares por coeficientes a cada lado de la flecha.', 'Los estados físicos (s, l, g, ac) no intervienen en el balanceo.'],
-    preguntas: ['¿Por qué no se pueden cambiar los subíndices para balancear una ecuación?', 'Escribe la ecuación iónica neta del ablandamiento con soda y señala los iones espectadores.', '¿Qué significa que la matriz de composición tenga un espacio nulo de dimensión dos? Da un ejemplo.', 'En la oxidación del hierro ferroso con oxígeno, ¿quién se oxida, quién se reduce y por qué baja la alcalinidad?'],
+    preguntas: [
+      ['¿Por qué no se pueden cambiar los subíndices para balancear una ecuación?', 'Porque el subíndice dice qué sustancia es: H₂O₂ no es agua con más oxígeno, es otro compuesto. El coeficiente dice cuántas unidades hay, y eso sí se puede ajustar.'],
+      ['Escribe la ecuación iónica neta del ablandamiento con soda y señala los iones espectadores.', 'Ca²⁺ + CO₃²⁻ → CaCO₃(s). Los espectadores son el Na⁺ de la soda y el anión que acompañaba al calcio (Cl⁻ o SO₄²⁻). El agua ablandada queda con más sodio.'],
+      ['¿Qué significa que la matriz de composición tenga un espacio nulo de dimensión dos? Da un ejemplo.', 'Que en la ecuación caben dos reacciones independientes y hay infinitas formas de balancearla. C + O₂ → CO + CO₂ es la suma de quemar a CO y quemar a CO₂: hace falta otro dato, como la proporción CO/CO₂.'],
+      ['En la oxidación del hierro ferroso con oxígeno, ¿quién se oxida, quién se reduce y por qué baja la alcalinidad?', '4 Fe²⁺ + O₂ + 10 H₂O → 4 Fe(OH)₃ + 8 H⁺. El hierro pasa de +2 a +3 y el oxígeno, de 0 a −2. Salen dos H⁺ por cada hierro: gastan 1,8 mg de alcalinidad (como CaCO₃) por mg de Fe²⁺.'],
+    ],
+    quiz: [
+      ['Al balancear C₃H₈ + O₂ → CO₂ + H₂O, el coeficiente del O₂ es', ['5', '3', '4', '10'], '3 CO₂ y 4 H₂O llevan 10 átomos de oxígeno: 5 O₂.'],
+      ['CaCO₃ → CaO + CO₂ es una reacción de', ['descomposición', 'síntesis', 'desplazamiento', 'neutralización'], 'Una sustancia se separa en dos. No es redox: ningún estado de oxidación cambia.'],
+      ['En la ecuación iónica neta se quitan', ['los iones que no cambian', 'todos los sólidos', 'las moléculas de agua', 'los iones de carga +1'], 'Los espectadores no participan. Los sólidos y el agua que se forman sí se escriben.'],
+      ['Una ecuación iónica está balanceada si se conservan', ['los átomos de cada elemento y la carga total', 'solo los átomos de cada elemento', 'el número de moléculas de cada lado', 'el volumen de los gases de cada lado'], 'Fe³⁺ + Cu → Fe²⁺ + Cu²⁺ tiene los átomos iguales y la carga no: le falta un 2 en el hierro.'],
+      ['¿Cuál es una reacción redox?', ['Zn + Cu²⁺ → Zn²⁺ + Cu', 'Ag⁺ + Cl⁻ → AgCl', 'HCl + NaOH → NaCl + H₂O', 'CaO + H₂O → Ca(OH)₂'], 'El cinc pasa de 0 a +2 y el cobre, de +2 a 0. En las otras tres nadie cambia de estado de oxidación.'],
+    ],
+    resuelto: () => { const M = Q.masaMolar('Al2(SO4)3*14H2O'), c = 3 * Q.masaMolar('CaCO3'); return { q: 'Balancea por el método algebraico Al₂(SO₄)₃ + Ca(HCO₃)₂ → Al(OH)₃ + CaSO₄ + CO₂ y halla cuánta alcalinidad gasta cada mg de Al₂(SO₄)₃·14H₂O.', pasos: [
+      ['Una letra por coeficiente', '', '<i>a</i> Al₂(SO₄)₃ + <i>b</i> Ca(HCO₃)₂ → <i>c</i> Al(OH)₃ + <i>d</i> CaSO₄ + <i>e</i> CO₂'], ['Un balance por elemento', '', 'Al: 2<i>a</i> = <i>c</i>;   S: 3<i>a</i> = <i>d</i>;   Ca: <i>b</i> = <i>d</i>;   C: 2<i>b</i> = <i>e</i>'], ['Dar valor a una letra', 'Con <i>a</i> = 1:', '<i>c</i> = 2;   <i>d</i> = 3;   <i>b</i> = 3;   <i>e</i> = 6'], ['Comprobar con el oxígeno', '', '12 + 18 = 30;   6 + 12 + 12 = 30'], ['Alcalinidad que se gasta', 'Tres moles de Ca(HCO₃)₂ equivalen a tres de CaCO₃.', `3 × 100,09 ÷ ${num(M, 1)} = ${num(c / M, 3)}`],
+    ], r: `Al₂(SO₄)₃ + 3 Ca(HCO₃)₂ → 2 Al(OH)₃ + 3 CaSO₄ + 6 CO₂. Cada mg de sulfato gasta ${num(c / M, 2)} mg de alcalinidad como CaCO₃.` }; },
     fuentes: ['chang', 'brown', 'petrucci', 'iupacRojo', 'snoeyink'],
     escena: {
-      cam: { az: 0.12, pol: 1.28, dist: 10.5, ancho: 7.6, y: 1.1 },
+      cam: { az: 0.14, pol: 1.27, dist: 10.8, ancho: 7.9, y: 1.45 },
       crear(T, g) {
-        const o = { T, g, ang: 0, meta: 0, viga: new THREE.Group() }, me = { rug: 0.3, met: 0.75 }; g.add(T.sombra(3.4)); const b = T.cilindro(0.95, 1.1, 0.16, '#24505F', { rug: 0.5 }); b.position.y = 0.08; g.add(b, T.barra([0, 0.1, 0], [0, 2.65, 0], 0.075, '#B9C9CF', me)); const pv = T.esfera(0.16, '#F2CF3B', { rug: 0.3, met: 0.4 }); pv.position.y = 2.7; g.add(pv);
-        o.viga.position.y = 2.7; o.viga.add(T.barra([-2.5, 0, 0], [2.5, 0, 0], 0.06, '#B9C9CF', me)); g.add(o.viga);
-        o.platos = [-2.5, 2.5].map((x) => { const p = new THREE.Group(); p.add(T.barra([0, 0, 0], [-0.85, -1.5, 0], 0.014, '#B9C9CF'), T.barra([0, 0, 0], [0.85, -1.5, 0], 0.014, '#B9C9CF'), T.barra([0, 0, 0], [0, -1.5, 0.85], 0.014, '#B9C9CF'), T.barra([0, 0, 0], [0, -1.5, -0.85], 0.014, '#B9C9CF')); const d = T.cilindro(1.12, 0.95, 0.1, '#DDE8EB', { rug: 0.35, met: 0.3 }); d.position.y = -1.55; p.add(d); p.userData.x = x; const c = new THREE.Group(); c.position.y = -1.5; p.add(c); p.userData.c = c; g.add(p); return p; });
+        const o = { T, g, ang: 0, meta: 0, viga: new THREE.Group() }, me = { rug: 0.24, met: 0.9 }, la = { rug: 0.3, met: 0.85 }, Y = 3.25; o.Y = Y; g.add(T.sombra(3)); const b = T.placa(3.2, 0.2, 1.5, '#2B3B43', { rug: 0.35 }); b.position.y = 0.1; g.add(b, T.barra([0, 0.2, 0], [0, Y, 0], 0.07, '#C9D3D7', me)); const c = T.esfera(0.13, '#C9A45A', la); c.position.y = Y; g.add(c);
+        const esc = T.placa(0.9, 0.5, 0.05, '#F3F6F7', { rug: 0.6, radio: 0.05 }); esc.rotation.x = 0; esc.position.set(0, 0.62, 0.12); g.add(esc); o.aguja = new THREE.Group(); o.aguja.position.set(0, Y, 0.14); o.aguja.add(T.barra([0, 0, 0], [0, -2.55, 0], 0.018, '#C2413B')); g.add(o.aguja); for (let i = -3; i <= 3; i++) g.add(T.barra([i * 0.12, 0.72, 0.155], [i * 0.12, i ? 0.8 : 0.85, 0.155], 0.008, '#1F2E35'));
+        o.viga.position.y = Y; o.viga.add(T.barra([-2.5, 0, 0], [2.5, 0, 0], 0.055, '#C9A45A', la)); [-2.5, 2.5].forEach((x) => { const e = T.esfera(0.085, '#C9D3D7', me); e.position.x = x; o.viga.add(e); }); g.add(o.viga);
+        o.platos = [-2.5, 2.5].map((x) => { const p = new THREE.Group(); [0, 1, 2].forEach((i) => { const a = (i * 2 * Math.PI) / 3 + 0.5; p.add(T.barra([0, 0, 0], [1.12 * Math.cos(a), -1.62, 1.12 * Math.sin(a)], 0.012, '#D9E1E4', me)); }); const d = new THREE.Mesh(new THREE.LatheGeometry([[0.001, 0], [0.8, 0.02], [1.08, 0.1], [1.2, 0.24], [1.22, 0.25]].map(([a, h]) => new THREE.Vector2(a, h)), 64), T.mat('#C6CFD3', { met: 0.85, rug: 0.28, lado: 2 })); d.position.y = -1.85; p.add(d); p.userData.x = x; const c2 = new THREE.Group(); c2.position.y = -1.8; p.add(c2); p.userData.c = c2; g.add(p); return p; });
         return o;
       },
       actualizar(o, r) {
-        const { T } = o, k = r.b.especies.join() + r.co.join(); o.meta = Math.max(-0.3, Math.min(0.3, ((r.mi - r.md) / Math.max(r.mi, r.md)) * 0.7)); if (o.k === k) return; o.k = k;
+        const { T } = o, k = r.b.especies.join() + r.co.join(); o.meta = Math.max(-0.26, Math.min(0.26, ((r.mi - r.md) / Math.max(r.mi, r.md)) * 0.7)); if (o.k === k) return; o.k = k;
         o.platos.forEach((p, l) => {
           const c = p.userData.c, lista = []; c.clear(); for (let i = l ? r.nr : 0; i < (l ? r.co.length : r.nr); i++) for (let j = 0; j < r.co[i]; j++) lista.push(r.b.especies[i]);
-          const n = Math.min(lista.length, 30), por = n > 14 ? 9 : n > 5 ? 5 : n, e = n > 18 ? 0.2 : n > 8 ? 0.24 : 0.3; lista.slice(0, n).forEach((f, i) => { const m = T.racimo(f, e), cap = Math.floor(i / por), en = Math.min(por, n - cap * por), a = ((i % por) / en) * 6.283 + cap * 0.5, R = en === 1 ? 0 : 0.62; m.position.set(R * Math.cos(a), 0.36 + cap * 0.62, R * Math.sin(a)); m.rotation.set(i, i * 1.7, 0); c.add(m); });
+          const n = Math.min(lista.length, 30), por = n > 14 ? 8 : n > 5 ? 5 : n, e = n > 18 ? 0.18 : n > 8 ? 0.22 : n > 3 ? 0.26 : 0.32; lista.slice(0, n).forEach((f, i) => { const m = T.racimo(f, e), cap = Math.floor(i / por), en = Math.min(por, n - cap * por), a = ((i % por) / en) * 6.283 + cap * 0.5, R = en === 1 ? 0 : 0.6; m.rotation.set(0, i * 1.7, 0); const bajo = new THREE.Box3().setFromObject(m).min.y; m.position.set(R * Math.cos(a), 0.08 + cap * 0.62 - bajo, R * Math.sin(a)); c.add(m); });
         });
       },
-      animar(o, t, dt) { o.ang += (o.meta - o.ang) * Math.min(1, dt * 3.2); const a = o.ang + Math.sin(t * 1.3) * 0.006; o.viga.rotation.z = a; o.platos.forEach((p) => { const x = p.userData.x; p.position.set(x * Math.cos(a), 2.7 + x * Math.sin(a), 0); p.userData.c.rotation.y = t * 0.12; }); },
+      animar(o, t, dt) { o.ang += (o.meta - o.ang) * Math.min(1, dt * 3.2); const a = o.ang + Math.sin(t * 1.3) * 0.005; o.viga.rotation.z = a; o.aguja.rotation.z = a; o.platos.forEach((p) => { const x = p.userData.x; p.position.set(x * Math.cos(a), o.Y + x * Math.sin(a), 0); p.userData.c.rotation.y = t * 0.1; }); },
     },
   });
 })();

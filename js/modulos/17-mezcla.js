@@ -6,7 +6,8 @@
   const mezclar = (q1, c1, q2, c2) => (q1 * c1 + q2 * c2) / (q1 + q2);
 
   QUIM.modulo({
-    id: 'mezcla', grupo: 'agua', unidad: '', orden: 17, corto: 'Mezclar dos aguas', titulo: 'Mezclar dos aguas',
+    id: 'mezcla', sim: 'Mz', grupo: 'agua', unidad: '', orden: 17, corto: 'Mezclar dos aguas', titulo: 'Mezclar dos aguas',
+    claves: 'balance de masa dilución conservativo cloruros caudal pozo salobre intrusión salina ph de la mezcla',
     idea: 'Al mezclar corrientes se conserva la masa de cada sustancia conservativa: la concentración final es el promedio ponderado por el caudal. El pH no se promedia: se conservan la alcalinidad y el carbono inorgánico total, y con ellos se recalcula. Con ese balance se dimensiona la mezcla de un pozo salobre con agua dulce para cumplir la norma.',
     controles: [
       { id: 'Q1', et: 'Caudal del pozo', un: 'L/s', min: 0, max: 60, paso: 0.5, ini: 9 }, { id: 'C1', et: 'Cloruros del pozo', un: 'mg/L', min: 0, max: 2000, paso: 10, ini: 760 },
@@ -52,7 +53,22 @@
       { t: 'Mezclas y norma', p: ['La mezcla es una forma barata de aprovechar fuentes con algún exceso, pero solo sirve para sustancias conservativas y siempre que la otra fuente sea de buena calidad. Para cloruros la Resolución 2115 de 2007 admite 250 mg/L; diluir no resuelve contaminantes microbiológicos ni sustancias que deben retirarse, como el arsénico.'] },
     ],
     supuestos: ['Mezcla completa e instantánea, en estado estacionario.', 'Cloruros y sodio conservativos: no reaccionan ni precipitan.', 'Para el pH, sistema cerrado (sin intercambio de CO₂ con el aire) y alcalinidad solo carbonatada, a 25 °C.', 'Límite de cloruros de la Resolución 2115 de 2007 tomado de datos.js.'],
-    preguntas: ['¿Por qué no se puede promediar el pH de dos aguas para obtener el de la mezcla?', 'Si el pozo salobre aumenta sus cloruros en época seca, ¿cómo cambia el caudal máximo que se puede tomar de él?', '¿Qué sustancias se pueden tratar como conservativas en una mezcla y cuáles no?', 'Propón un balance para mezclar tres fuentes y cumplir a la vez los límites de cloruros y de sulfatos.'],
+    preguntas: [
+      ['¿Por qué no se puede promediar el pH de dos aguas para obtener el de la mezcla?', 'El pH es un logaritmo y las especies reaccionan entre sí al mezclarse. Se conservan la alcalinidad y el carbono inorgánico total: esos sí se promedian, y con ellos se recalcula. Mitad y mitad de pH 6 y pH 8, con 100 mg/L de alcalinidad, da 6,3 y no 7.'],
+      ['Si el pozo salobre aumenta sus cloruros en época seca, ¿cómo cambia el caudal máximo que se puede tomar de él?', 'Baja: Q₂ = Q₁(C<sub>máx</sub> − C₁)/(C₂ − C<sub>máx</sub>). Con 50 L/s de río a 20 mg/L y meta de 250, se pueden tomar 15,3 L/s si el pozo tiene 1.000 mg/L y solo 9,2 si llega a 1.500.'],
+      ['¿Qué sustancias se pueden tratar como conservativas en una mezcla y cuáles no?', 'Conservativas: cloruro, sodio, bromuro, sulfato si hay oxígeno, y la alcalinidad y el carbono total mientras no precipite ni escape nada. No conservativas: pH, oxígeno, cloro residual, hierro y amonio.'],
+      ['Propón un balance para mezclar tres fuentes y cumplir a la vez los límites de cloruros y de sulfatos.', 'Una desigualdad por sustancia: ΣQᵢCᵢ/ΣQᵢ ≤ límite. Con el caudal total fijo quedan dos incógnitas; se dibuja la región que cumple las dos y dentro de ella se elige la combinación más barata.'],
+    ],
+    quiz: [
+      ['30 L/s con 20 mg/L y 10 L/s con 500 mg/L de cloruros dan', ['140 mg/L', '260 mg/L', '125 mg/L', '380 mg/L'], '(30 × 20 + 10 × 500) ÷ 40 = 140. Promediar sin los caudales da 260.'],
+      ['Al mezclar dos aguas se conserva', ['la masa de cada sustancia que no reacciona', 'el pH promedio de las dos aguas', 'el cloro residual de la primera', 'el índice de Langelier de las dos'], 'Por eso los balances se hacen con cloruros o con sodio.'],
+      ['Si se mezclan dos aguas en equilibrio con la calcita y con distinto CO₂, la mezcla', ['puede disolver calcita', 'siempre precipita calcita', 'queda siempre en pH 7', 'pierde todo su calcio'], 'Es la corrosión por mezcla, una de las causas de las cavernas en caliza.'],
+      ['Con río de 15 mg/L y pozo de 1.200 mg/L, para no pasar de 250 el pozo puede aportar hasta', ['20 % del caudal', '50 % del caudal', '5 % del caudal', '35 % del caudal'], '(250 − 15) ÷ (1.200 − 15) = 0,20.'],
+      ['Para saber cuánta agua de mar entró a un acuífero se usa el cloruro porque', ['no reacciona y el mar tiene mucho', 'pesa más que el sodio', 'cambia de color', 'se evapora con el agua'], 'Con 19.000 mg/L en el mar, un aumento de 190 mg/L indica cerca del 1 %.'],
+    ],
+    resuelto: () => { const c1 = Q.carbonoTotal(60, 7.8, 25), c2 = Q.carbonoTotal(240, 6.7, 25), a = 120, c = (40 * c1 + 20 * c2) / 60, pH = Q.pHcerrado(a, c, 25); return { q: 'Se mezclan 40 L/s de río (pH 7,8; alcalinidad 60 mg/L) con 20 L/s de pozo (pH 6,7; alcalinidad 240 mg/L), a 25 °C y sin perder CO₂. Halla el pH de la mezcla.', pasos: [
+      ['Alcalinidad', 'Se promedia por caudal.', '(40 × 60 + 20 × 240) ÷ 60 = 120 mg/L CaCO₃'], ['Carbono total de cada agua', 'Con su pH y su alcalinidad.', `río: ${num(c1 * 1000, 2)} mmol/L;   pozo: ${num(c2 * 1000, 2)} mmol/L`], ['Carbono total de la mezcla', '', `(40 × ${num(c1 * 1000, 2)} + 20 × ${num(c2 * 1000, 2)}) ÷ 60 = ${num(c * 1000, 2)} mmol/L`], ['Separar el CO₂', 'La alcalinidad es casi toda HCO₃⁻: 120/50,04 = 2,40 mmol/L.', `[CO₂] ≈ ${num(c * 1000, 2)} − 2,40 = ${num(c * 1000 - 2.398, 2)} mmol/L`], ['pH', '', `6,35 + log(2,40/${num(c * 1000 - 2.398, 2)}) = ${num(pH, 2)}`],
+    ], r: `pH ${num(pH, 2)}, más cerca del pozo aunque aporta la tercera parte del agua: trae mucho CO₂. El promedio simple habría dado ${num((40 * 7.8 + 20 * 6.7) / 60, 1)}.` }; },
     fuentes: ['crittenden', 'stumm', 'benjamin', 'res2115'],
     escena: {
       cam: { az: 0.32, pol: 1.22, dist: 10.5, y: 1.75, ancho: 7.4 }, // ancho: lo que debe caber en un celular

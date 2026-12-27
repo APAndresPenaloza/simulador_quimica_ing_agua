@@ -2,7 +2,8 @@
 (function () {
   const { motor: Q, formato: F } = QUIM, { num, util } = F, FN = Q.FACTOR_N, NI = Q.NITRO;
   QUIM.modulo({
-    id: 'nitrogeno', grupo: 'agua', orden: 13.5, corto: 'Nitrógeno', titulo: 'Nitrógeno en el agua: amoníaco, nitrificación y nitratos',
+    id: 'nitrogeno', sim: 'N', grupo: 'agua', orden: 13.5, corto: 'Nitrógeno', titulo: 'Nitrógeno en el agua: amoníaco, nitrificación y nitratos',
+    claves: 'amonio amoníaco nitrito nitrato nitrificación desnitrificación metahemoglobinemia toxicidad alcalinidad demanda de oxígeno',
     idea: 'El nitrógeno pasa por varios estados de oxidación en el agua: el amonio (−3) se nitrifica a nitrito y nitrato (+5) consumiendo oxígeno y alcalinidad, y la fracción tóxica de amoníaco libre depende del pH y la temperatura.',
     controles: [
       { id: 'NT', et: 'Nitrógeno amoniacal total', un: 'mg/L N', min: 0.1, max: 60, log: true, ini: 25 },
@@ -61,13 +62,28 @@
       { t: 'Nitratos y nitritos en el agua potable', p: ['El nitrato en el agua de consumo viene sobre todo de fertilizantes y de pozos sépticos. En los lactantes se reduce a nitrito, que oxida la hemoglobina a metahemoglobina (síndrome del bebé azul). Por eso la Resolución 2115 limita el nitrato a 10 mg/L y el nitrito a 0,1 mg/L; el amonio consume cloro (punto de quiebre) y forma cloraminas.'] },
     ],
     supuestos: ['Actividades iguales a las concentraciones; el pKa del amonio sigue la ecuación de Emerson et al. (1975).', 'La nitrificación se calcula completa: todo el N amoniacal pasa a nitrato.', 'La relación de 7,6 mg de Cl₂ por mg de N es la estequiométrica del punto de quiebre; en la práctica se necesita de 8 a 10.', 'No se considera el nitrógeno orgánico ni la asimilación por algas.'],
-    preguntas: ['¿Por qué una laguna de estabilización puede despojar amoníaco al mediodía y no de noche?', 'Un agua residual tiene 40 mg/L de N amoniacal y 150 mg/L de alcalinidad. ¿Puede nitrificarse sin agregar alcalinidad? ¿Cuánta cal haría falta?', 'Si un laboratorio reporta 30 mg/L de N-NO₃⁻, ¿cumple la Resolución 2115?', '¿Por qué la desnitrificación recupera parte de la alcalinidad y qué ventaja tiene eso en una planta?'],
+    preguntas: [
+      ['¿Por qué una laguna de estabilización puede despojar amoníaco al mediodía y no de noche?', 'Al mediodía las algas gastan CO₂ y el pH pasa de 9. A pH 9,5 y 28 °C, el 69 % del amoníaco está como NH₃, que es volátil. De noche la respiración devuelve el CO₂, el pH baja y casi todo queda como NH₄⁺.'],
+      ['Un agua residual tiene 40 mg/L de N amoniacal y 150 mg/L de alcalinidad. ¿Puede nitrificarse sin agregar alcalinidad? ¿Cuánta cal haría falta?', 'No: 40 × 7,14 = 286 mg/L de CaCO₃. Faltan 136, más unos 50 de reserva para que el pH no baje de 7. Son 186 × 0,74 = 138 mg/L de Ca(OH)₂.'],
+      ['Si un laboratorio reporta 30 mg/L de N-NO₃⁻, ¿cumple la Resolución 2115?', 'No. 30 mg/L de nitrógeno son 30 × 4,43 = 133 mg/L de NO₃⁻, y el límite es 10 mg/L como NO₃⁻. Antes de comparar hay que mirar cómo está expresado el dato.'],
+      ['¿Por qué la desnitrificación recupera parte de la alcalinidad y qué ventaja tiene eso en una planta?', 'Al reducir el NO₃⁻ a N₂ se gasta un H⁺ por nitrógeno: devuelve 3,57 mg de CaCO₃ por mg de N, la mitad de lo que gastó la nitrificación. Además el nitrato reemplaza al oxígeno para degradar materia orgánica, y se ahorra aire.'],
+    ],
+    quiz: [
+      ['Nitrificar 1 mg de nitrógeno amoniacal consume', ['4,57 mg de O₂ y 7,14 mg de alcalinidad', '2,86 mg de O₂ y 3,57 mg de alcalinidad', '1 mg de O₂ y nada de alcalinidad', '7,14 mg de O₂ y 4,57 mg de alcalinidad'], 'Son 2 mol de O₂ (64 g) y 2 equivalentes de ácido (100 g de CaCO₃) por 14 g de N.'],
+      ['A pH 7 y 25 °C, el amoníaco total está', ['casi todo como NH₄⁺', 'casi todo como NH₃', 'mitad y mitad', 'como N₂ disuelto'], 'El pKa es 9,25: a pH 7 solo el 0,6 % es NH₃, la forma tóxica para los peces.'],
+      ['El nitrato en el agua potable preocupa porque', ['puede causar metahemoglobinemia en bebés', 'le da al agua olor a huevo podrido', 'mancha de pardo la ropa y los pisos', 'corroe el concreto de los tanques'], 'En el intestino se reduce a nitrito, que oxida el hierro de la hemoglobina e impide transportar oxígeno.'],
+      ['10 mg/L de N-NO₃⁻ equivalen a', ['44 mg/L de NO₃⁻', '10 mg/L de NO₃⁻', '2,3 mg/L de NO₃⁻', '62 mg/L de NO₃⁻'], 'Se multiplica por 62,0/14,0 = 4,43.'],
+      ['La desnitrificación ocurre cuando', ['no hay oxígeno y hay materia orgánica', 'sobra oxígeno y falta materia orgánica', 'el pH pasa de 11 y hay mucho calcio', 'hay cloro libre y el agua está fría'], 'Las bacterias usan el nitrato en lugar del oxígeno para oxidar la materia orgánica.'],
+    ],
+    resuelto: () => { const d = 42, o = d * 4.57, a = d * 7.14, f = a + 50 - 240; return { q: 'Una planta nitrifica 35 L/s de 45 a 3 mg/L de N amoniacal. El agua entra con 240 mg/L de alcalinidad. Halla el oxígeno por día y la cal para salir con 50 mg/L de alcalinidad.', pasos: [
+      ['Nitrógeno que se oxida', '', '45 − 3 = 42 mg/L'], ['Oxígeno', '', `42 × 4,57 = ${num(o, 0)} mg/L;   × 35 × 0,0864 = ${num(o * 35 * 0.0864, 0)} kg/día`], ['Alcalinidad que se gasta', '', `42 × 7,14 = ${num(a, 0)} mg/L`], ['Alcalinidad que falta', 'Para terminar en 50:', `${num(a, 0)} + 50 − 240 = ${num(f, 0)} mg/L CaCO₃`], ['Cal', '', `${num(f, 0)} × 74,09/100,09 = ${num(f * 0.7403, 0)} mg/L de Ca(OH)₂ → ${num(f * 0.7403 * 35 * 0.0864, 0)} kg/día`],
+    ], r: `${num(o * 35 * 0.0864, 0)} kg/día de O₂ y ${num(f * 0.7403 * 35 * 0.0864, 0)} kg/día de cal. Con una etapa anóxica que desnitrifique, buena parte de las dos cifras se recupera.` }; },
     fuentes: ['metcalf', 'emerson', 'sawyer', 'res2115', 'standard', 'crittenden'],
     escena: {
-      cam: { az: 0.55, pol: 1.2, dist: 9, y: 1.8 },
-      crear(T3, g) { const o = { T: T3, g }; o.v = T3.vaso({ r: 1.25, h: 2.4, color: '#7CC9E4', op: 0.4 }); o.v.nivel(0.7); g.add(o.v.g); o.a = T3.enjambre({ n: 140, r: 0.07, color: '#4C7DF0', cil: { r: 1.15, h: 1.55 }, y0: 0.08, vel: 0.6 }); o.b = T3.enjambre({ n: 140, r: 0.07, color: '#F2CF3B', cil: { r: 1.15, h: 1.55 }, y0: 0.08, vel: 0.6 }); o.c = T3.enjambre({ n: 50, r: 0.05, color: '#F2CF3B', cil: { r: 1.0, h: 1.6 }, y0: 1.75, vel: 0.5, op: 0.8 }); g.add(o.a.obj, o.b.obj, o.c.obj); return o; },
-      actualizar(o, r) { o.a.meta(140 * (1 - r.f) + 1); o.b.meta(140 * r.f + (r.f > 0.002 ? 1 : 0)); o.c.meta(50 * Math.min(1, r.f * 1.4)); },
-      animar(o, t, dt) { o.a.mover(dt); o.b.mover(dt); o.c.mover(dt, (P, U, a) => { U[a + 1] += 0.08; if (P[a + 1] > 3.2) P[a + 1] = 1.8; }); },
+      cam: { az: 0.5, pol: 1.2, dist: 9.4, y: 1.75 },
+      crear(T3, g) { const o = { T: T3, g }; o.v = T3.vaso({ r: 1.3, h: 2.5, color: '#7CC9E4', op: 0.38 }); o.v.nivel(0.7); g.add(o.v.g); o.a = T3.enjambre({ n: 150, r: 0.056, color: '#4C7DF0', cil: { r: 1.18, h: 1.42 }, y0: 0.08, vel: 0.6 }); o.b = T3.enjambre({ n: 150, r: 0.056, color: '#F2CF3B', cil: { r: 1.18, h: 1.42 }, y0: 0.08, vel: 0.6 }); o.c = T3.enjambre({ n: 50, r: 0.045, color: '#F2CF3B', cil: { r: 1.0, h: 1.7 }, y0: 1.6, vel: 0.5 }); g.add(o.a.obj, o.b.obj, o.c.obj); o.e = [['NH₄⁺', '#A9C1FF', 1.75, 0.9], ['NH₃', '#F7E08A', 1.55, 2.9]].map(([t, c, x, y]) => { const e = T3.etiqueta(t, { alto: 0.4, color: c, fondo: true }); e.position.set(x + 0.35, y, 0); g.add(e); return e; }); return o; },
+      actualizar(o, r) { o.a.meta(140 * (1 - r.f) + 1); o.b.meta(140 * r.f + (r.f > 0.002 ? 1 : 0)); o.c.meta(50 * Math.min(1, r.f * 1.4)); o.e[1].visible = r.f > 0.01; },
+      animar(o, t, dt) { o.a.mover(dt); o.b.mover(dt); o.c.mover(dt, (P, U, a) => { U[a + 1] += 0.08; if (P[a + 1] > 3.2) P[a + 1] = 1.65; }); },
     },
   });
 })();

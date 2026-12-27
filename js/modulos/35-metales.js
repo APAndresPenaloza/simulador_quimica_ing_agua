@@ -3,7 +3,8 @@
   const { motor: Q, datos: D, formato: F } = QUIM, { num, util } = F, ME = D.METALES, T = (f) => Q.formulaTexto(f);
   const masa = (k) => D.ELEM[ME[k].el || k].masa, especie = (k, n) => { const s = ME[k].el || k, z = ME[k].z; if (n === 0) return T(`${s}^${z}+`); const q = z - n; return T(`${s}(OH)${n > 1 ? n : ''}`.replace('(OH)', n > 1 ? '(OH)' : 'OH') + (q === 0 ? '' : `^${Math.abs(q) > 1 ? Math.abs(q) : ''}${q > 0 ? '+' : '-'}`)); };
   QUIM.modulo({
-    id: 'metales', grupo: 'agua', orden: 15.7, corto: 'Metales e hidróxidos', titulo: 'Remoción de metales por precipitación de hidróxidos',
+    id: 'metales', sim: 'Pb', grupo: 'agua', orden: 15.7, corto: 'Metales e hidróxidos', titulo: 'Remoción de metales por precipitación de hidróxidos',
+    claves: 'plomo cobre cinc cadmio níquel cromo hidróxido anfótero efluente industrial precipitación hidroxocomplejo solubilidad mínima',
     idea: 'Al subir el pH los metales precipitan como hidróxidos, pero no sin límite: los hidroxocomplejos solubles hacen que cada metal tenga un pH de mínima solubilidad, y los anfóteros se vuelven a disolver en medio muy básico.',
     controles: [
       { id: 'm', et: 'Metal', tipo: 'lista', ini: 'Zn', ops: Object.entries(ME).map(([k, v]) => [k, `${v.nombre} (sólido ${F.plano(Q.formulaHTML(v.solido)).replace(/<[^>]+>/g, '')})`]), al: (p) => ({ meta: ME[p.m].norma }) },
@@ -57,13 +58,28 @@
       { t: 'Metales en el agua potable', p: ['La Resolución 2115 de 2007 limita, entre otros, el cobre a 1,0 mg/L, el cinc a 3,0, el níquel a 0,02, el plomo a 0,01, el cadmio a 0,003, el manganeso a 0,1, el hierro a 0,3 y el aluminio a 0,2 mg/L. El aluminio residual de la coagulación se controla justamente coagulando cerca de su pH de mínima solubilidad, alrededor de 6,3.'] },
     ],
     supuestos: ['Constantes de la base WATEQ4F de PHREEQC (Ball y Nordstrom, 1991; valores de Baes y Mesmer, 1976), salvo el Fe(OH)₂ (Stumm y Morgan, 1996). Las constantes de los hidroxocomplejos varían entre bases de datos y pueden mover el mínimo hasta un orden de magnitud.', 'Actividades iguales a las concentraciones, sin complejos polinucleares, sin carbonatos ni otros ligandos.', 'Equilibrio con el sólido amorfo recién precipitado; con el tiempo envejece y se vuelve menos soluble.', 'El NaOH calculado es solo el estequiométrico del metal precipitado.'],
-    preguntas: ['¿Por qué no conviene llevar a pH 12 un efluente con cinc, aunque se esté «agregando más base»?', 'Un efluente tiene cobre y níquel. ¿Qué pH elegirías y qué metal quedaría más lejos de su límite?', '¿Por qué el aluminio residual del agua tratada sube si se coagula a pH 7,5 en vez de 6,3?', 'Si el cadmio no cumple con hidróxido, ¿qué alternativa química usarías y por qué?'],
+    preguntas: [
+      ['¿Por qué no conviene llevar a pH 12 un efluente con cinc, aunque se esté «agregando más base»?', 'El Zn(OH)₂ es anfótero: con mucho OH⁻ forma Zn(OH)₃⁻ y Zn(OH)₄²⁻, que son solubles. El mínimo está en pH 9,8, con 2,4 mg/L; a pH 12 quedan 10,8.'],
+      ['Un efluente tiene cobre y níquel. ¿Qué pH elegirías y qué metal quedaría más lejos de su límite?', 'Cerca de pH 10, donde el níquel llega a su mínimo. Queda en 0,0005 mg/L, cuarenta veces por debajo de su límite de 0,02. El cobre se estanca en 0,58 mg/L desde pH 9, más cerca de su límite de 1.'],
+      ['¿Por qué el aluminio residual del agua tratada sube si se coagula a pH 7,5 en vez de 6,3?', 'A pH 6,3 el Al(OH)₃ tiene su mínima solubilidad, 0,16 mg/L. A pH 7,5 predomina el Al(OH)₄⁻ y el equilibrio deja 1,1 mg/L, cinco veces el límite de 0,2.'],
+      ['Si el cadmio no cumple con hidróxido, ¿qué alternativa química usarías y por qué?', 'Precipitarlo como sulfuro: el CdS es muchísimo menos soluble, no es anfótero y se forma a pH casi neutro, aunque hay que controlar el H₂S. También sirven la coprecipitación con Fe(OH)₃ y el intercambio iónico.'],
+    ],
+    quiz: [
+      ['Un hidróxido anfótero se disuelve', ['en medio ácido y en medio muy básico', 'solo en medio ácido y caliente', 'solo en agua caliente y sin sales', 'a cualquier pH si hay mucha agua'], 'Con ácido queda el catión y con base fuerte, un hidroxocomplejo aniónico.'],
+      ['Un efluente con varios metales', ['se trata por etapas o a un pH de compromiso', 'se lleva siempre a pH 14 para asegurar', 'no se puede tratar con hidróxidos', 'se neutraliza a pH 7 y se filtra'], 'Cada metal tiene su mínimo en un pH distinto.'],
+      ['Si el efluente trae EDTA o amoníaco, el metal', ['sigue disuelto porque forma complejos', 'precipita más rápido que antes', 'se reduce y queda como polvo', 'se evapora junto con el agua'], 'Primero hay que destruir el complejo o usar sulfuro.'],
+      ['Salen 500 m³/día con 2 mg/L de cinc. La carga es', ['1 kg/día', '0,25 kg/día', '10 kg/día', '1.000 kg/día'], '500 m³ × 2 g/m³ = 1.000 g. La norma de vertimientos puede limitar la concentración y también la carga.'],
+      ['El Cr(VI) no precipita como hidróxido. Por eso primero', ['se reduce a Cr(III)', 'se oxida más', 'se diluye con agua', 'se calienta'], 'El cromato es un anión soluble. Con bisulfito a pH 2 o 3 pasa a Cr³⁺, que sí precipita.'],
+    ],
+    resuelto: () => { const c = 0.02 / 58693, pH = (10.8 - Math.log10(c)) / 2, na = (2 * 40 * 39.997) / 58.693, l = (40 * 92.708) / 58.693; return { q: 'Un taller de niquelado vierte 25 m³/h con 40 mg/L de Ni²⁺. ¿A qué pH queda en 0,02 mg/L? ¿Cuánta soda cáustica y cuánto lodo son? Para Ni(OH)₂ + 2 H⁺ ⇌ Ni²⁺ + 2 H₂O, log <i>K</i> = 10,8.', pasos: [
+      ['Meta en mol/L', '', `0,02 ÷ 58.693 = ${util(c)} mol/L`], ['pH necesario', 'De log[Ni²⁺] = 10,8 − 2 pH:', `pH = (10,8 + ${num(-Math.log10(c), 2)})/2 = ${num(pH, 1)}`], ['Soda cáustica', 'Dos moles de NaOH por mol de níquel.', `40 × 2 × 40,00/58,69 = ${num(na, 0)} mg/L → ${num((na * 25) / 1000, 1)} kg/h`], ['Lodo seco', '', `40 × 92,71/58,69 = ${num(l, 0)} mg/L → ${num((l * 25) / 1000, 1)} kg/h`],
+    ], r: `pH ${num(pH, 1)} en teoría; en planta se trabaja entre 10 y 10,5, por la velocidad y por los complejos. Son ${num((na * 25) / 1000, 1)} kg/h de NaOH, más el que pida la alcalinidad del agua, y ${num((l * 25) / 1000, 1)} kg/h de lodo seco, que es residuo peligroso.` }; },
     fuentes: ['benjamin', 'stumm', 'ball', 'baes', 'metcalf', 'res2115'],
     escena: {
-      cam: { az: 0.55, pol: 1.15, dist: 7.8, y: 1.2 },
-      crear(T3, g) { const o = { T: T3, g }; o.v = T3.vaso({ r: 1.25, h: 2.4, color: '#E6F1F5', op: 0.38 }); o.v.nivel(0.82); g.add(o.v.g); o.f = T3.enjambre({ n: 180, r: 0.075, color: '#EEF3F6', cil: { r: 1.15, h: 1.85 }, y0: 0.08, vel: 0.22, emis: 0.05 }); g.add(o.f.obj); o.lodo = T3.cilindro(1.18, 1.18, 0.05, '#EEF3F6', { rug: 0.9, propio: true }); o.lodo.position.y = 0.05; g.add(o.lodo); return o; },
-      actualizar(o, r) { const k = r.sat ? Math.min(1, Math.log10(1 + r.lodo) / 2.6) : 0; o.f.color(r.x.color).meta(r.sat ? 20 + 160 * k : 0); o.lodo.material.color.copy(o.T.col(r.x.color)); o.lodo.scale.y = 0.4 + 8 * k; o.lodo.visible = r.sat; o.v.tinte(r.sat ? '#E6F1F5' : QUIM.mezcla('#E6F1F5', r.x.color, 0.5), 0.38); },
-      animar(o, t, dt) { o.f.mover(dt, (P, U, a) => { U[a + 1] -= 0.03; }); },
+      cam: { az: 0.5, pol: 1.17, dist: 8.6, y: 1.3 },
+      crear(T3, g) { const o = { T: T3, g }; const a = T3.agitador({ w: 2.7 }); g.add(a.g); o.y = a.y; o.v = T3.vaso({ r: 1.22, h: 2.4, color: '#E6F1F5', op: 0.36 }); o.v.g.position.y = a.y; o.v.nivel(0.82); g.add(o.v.g); o.f = T3.enjambre({ n: 190, r: 0.05, color: '#EEF3F6', cil: { r: 1.12, h: 1.8 }, y0: a.y + 0.08, vel: 0.22, emis: 0.02, forma: 'grumo' }); g.add(o.f.obj); o.lodo = T3.lecho({ r: 1.14, color: '#EEF3F6', rizo: 0.4 }); o.lodo.position.y = a.y + 0.05; g.add(o.lodo); return o; },
+      actualizar(o, r) { const k = r.sat ? Math.min(1, Math.log10(1 + r.lodo) / 2.6) : 0; o.f.color(r.x.color).meta(r.sat ? 25 + 165 * k : 0); o.lodo.material.color.copy(o.T.col(r.x.color)); o.lodo.alto(r.sat ? 0.04 + 0.42 * k : 0); o.v.tinte(r.sat ? '#D9ECF2' : QUIM.mezcla('#D9ECF2', r.x.color, 0.5), 0.36); },
+      animar(o, t, dt) { o.f.mover(dt, (P, U, a, d) => { U[a + 1] -= 0.03; const x = P[a], z = P[a + 2], w = 0.7 * d; P[a] = x - z * w; P[a + 2] = z + x * w; }); },
     },
   });
 })();

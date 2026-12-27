@@ -21,7 +21,8 @@
   const lado = (e, s) => e.filter(([, v]) => v * s > 0).map(([k, v]) => `${Math.abs(v) !== 1 ? Math.abs(v) + ' ' : ''}${Q.formulaHTML(formula(k))}(${estado(k) === 'diamante' ? 's' : estado(k)})`).join(' + ');
   const ecuacion = (e) => `${lado(e, -1)} → ${lado(e, 1)}`;
   QUIM.modulo({
-    id: 'termoquimica', grupo: 'general', unidad: 'U1', comp: 1, orden: 2.6, corto: 'Termoquímica', titulo: 'Termoquímica: calorimetría, ley de Hess y energía libre',
+    id: 'termoquimica', sim: 'ΔH', grupo: 'general', unidad: 'U1', comp: 1, orden: 2.6, corto: 'Termoquímica', titulo: 'Termoquímica: calorimetría, ley de Hess y energía libre',
+    claves: 'entalpía entropía gibbs ley de hess calorimetría combustión enlaces espontánea exotérmica endotérmica poder calorífico',
     idea: 'La entalpía es una función de estado: el calor de una reacción a presión constante se suma desde las entalpías de formación por cualquier camino, y junto con la entropía decide si la reacción es espontánea.',
     controles: [
       { id: 'rx', et: 'Reacción', tipo: 'lista', ini: 'ch4', ops: Object.entries(RX).map(([k, v]) => [k, v.n]) },
@@ -79,19 +80,44 @@
       { t: 'Entropía, energía libre y equilibrio', p: ['La segunda ley dice que en un proceso espontáneo la entropía del universo aumenta. A temperatura y presión constantes eso equivale a que la energía libre de Gibbs del sistema disminuya. Los signos de ΔH y ΔS definen cuatro casos, y ΔG° se relaciona con la constante de equilibrio: una reacción con ΔG° muy negativo llega casi a completarse.'], ec: 'Δ<i>G</i>° = Δ<i>H</i>° − <i>T</i>Δ<i>S</i>° = −<i>RT</i> ln <i>K</i>' },
     ],
     supuestos: ['Datos a 298,15 K y 1 bar de las tablas NBS; para otras temperaturas se supone que ΔH° y ΔS° no cambian (aproximación de Ellingham), lo que se aleja de la realidad por encima de unos 500 °C.', 'El calorímetro es ideal: no pierde calor y la reacción es completa; el agua tiene c = 4,184 J/(g·°C).', 'K es la constante termodinámica con estados estándar de 1 bar para gases y actividad 1 para sólidos y líquidos puros.', 'Las entalpías de enlace son promedios y solo se aplican a moléculas gaseosas.'],
-    preguntas: ['¿Por qué la calcinación de la caliza necesita hornos a más de 800 °C si es posible termodinámicamente?', '¿Qué fracción del calor del metano se pierde si el agua sale como vapor y no como líquido? (Poder calorífico superior frente a inferior.)', 'La síntesis del amoníaco es más favorable a baja temperatura, pero la industria la hace a 400–500 °C. ¿Por qué?', '¿Por qué el apagado de la cal en una planta de tratamiento se hace con cuidado y con agua en exceso?'],
+    preguntas: [
+      ['¿Por qué la calcinación de la caliza necesita hornos a más de 800 °C si es posible termodinámicamente?', 'Porque solo es posible en caliente: ΔH° = +178 kJ/mol y ΔS° = +161 J/(mol·K). A 25 °C, ΔG° = +130 kJ/mol. El signo cambia en 178.300 ÷ 160,6 = 1.110 K, unos 837 °C, y ahí la presión de CO₂ llega a 1 bar.'],
+      ['¿Qué fracción del calor del metano se pierde si el agua sale como vapor y no como líquido?', 'El 9,9 %: 890 kJ/mol con agua líquida (poder calorífico superior) y 802 con vapor (inferior). La diferencia son 2 × 44 kJ de condensar el agua, y la aprovechan las calderas de condensación.'],
+      ['La síntesis del amoníaco es más favorable a baja temperatura, pero la industria la hace a 400–500 °C. ¿Por qué?', 'A 25 °C, ΔG° = −32,9 kJ/mol, pero romper el triple enlace del N₂ es lentísimo. Calentar acelera y a la vez baja K, porque la reacción es exotérmica. El catalizador de hierro permite un punto medio, y la presión alta recupera parte del rendimiento.'],
+      ['¿Por qué el apagado de la cal en una planta se hace con cuidado y con agua en exceso?', 'CaO + H₂O → Ca(OH)₂ suelta 65 kJ/mol, es decir, 1,16 MJ por kilogramo de cal. Con poca agua la mezcla hierve y salpica una pasta cáustica; el exceso de agua absorbe el calor y deja una lechada fina.'],
+    ],
+    quiz: [
+      ['Una reacción con ΔH < 0 y ΔS > 0 es espontánea', ['a cualquier temperatura', 'solo a temperatura alta', 'solo a temperatura baja', 'a ninguna temperatura'], 'En ΔG = ΔH − TΔS los dos términos la favorecen. Si los signos fueran iguales, la temperatura decidiría.'],
+      ['La entalpía de formación del O₂(g) es cero porque', ['es la forma estable del elemento a 25 °C y 1 bar', 'no tiene enlaces que se puedan romper', 'los gases no tienen entalpía de formación', 'su entropía también es cero a 25 °C'], 'Es el punto de referencia. El ozono, O₃, que no es la forma estable, tiene +143 kJ/mol.'],
+      ['La ley de Hess funciona porque la entalpía', ['depende solo del estado inicial y del final', 'es negativa en toda reacción', 'no depende de la cantidad de sustancia', 'es igual a la energía libre'], 'Es una función de estado: el calor total es el mismo por cualquier camino.'],
+      ['Que ΔG° sea muy negativo indica que', ['el equilibrio favorece mucho a los productos', 'la reacción es muy rápida', 'la reacción libera calor', 'no hace falta energía de activación'], 'ΔG° = −RT ln K dice hasta dónde llega, no cuánto tarda. El diamante pasa a grafito con ΔG° < 0 y nadie lo ve.'],
+      ['Al disolver una sal, el agua se enfría. El proceso es', ['endotérmico', 'exotérmico', 'imposible, porque ΔH > 0', 'una neutralización'], 'La sal toma calor del agua. Ocurre porque aumenta la entropía: así funcionan las compresas frías de NH₄NO₃.'],
+    ],
+    resuelto: () => { const h = (k) => D.TERMO[k][0], dH = 3 * h('CO2(g)') + 4 * h('H2O(l)') - h('C3H8(g)'), q = 100 * 4.184 * 40, qn = q / 0.6, n = qn / -dH; return { q: '¿Cuántos gramos de propano hacen falta para calentar 100 L de agua de 20 a 60 °C con un calentador que aprovecha el 60 % del calor?', pasos: [
+      ['Escribir la combustión', '', 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O(l)'], ['Entalpía con la ley de Hess', 'Productos menos reactivos, con las entalpías de formación.', `Δ<i>H</i>° = 3(${num(h('CO2(g)'), 2)}) + 4(${num(h('H2O(l)'), 2)}) − (${num(h('C3H8(g)'), 2)}) = ${num(dH, 0)} kJ/mol`], ['Calor que necesita el agua', '', `100 kg × 4,184 × 40 = ${num(q, 0)} kJ`], ['Calor que debe dar el gas', 'Solo se aprovecha el 60 %.', `${num(q, 0)} ÷ 0,60 = ${num(qn, 0)} kJ`], ['Pasar a masa', 'La masa molar es 44,10 g/mol.', `${num(qn, 0)} ÷ ${num(-dH, 0)} = ${num(n, 2)} mol;   ${num(n, 2)} × 44,10 = ${num(n * 44.097, 0)} g`],
+    ], r: `${num(n * 44.097, 0)} g de propano, que sueltan ${num((3 * n * 44.009) / 1000, 2)} kg de CO₂.` }; },
+    practica: {
+      titulo: 'Calor de neutralización', objetivo: 'Medir el calor que se libera por mol de agua formada al mezclar un ácido fuerte con una base fuerte.',
+      materiales: ['HCl 1,00 mol/L y NaOH 1,00 mol/L', 'Dos vasos de icopor, uno dentro del otro, con tapa', 'Dos probetas de 50 mL', 'Termómetro de 0,1 °C', 'Agitador y cronómetro'],
+      seguridad: ['El HCl y el NaOH de 1 mol/L queman: gafas y guantes.', 'Si te salpica, lava con agua abundante durante 15 minutos.', 'La mezcla neutra puede ir al desagüe con agua.'],
+      pasos: ['Mide 50,0 mL de HCl y ponlos en el calorímetro.', 'Mide 50,0 mL de NaOH en la otra probeta y espera a que las dos temperaturas sean iguales.', 'Anota la temperatura cada 30 s durante 2 minutos.', 'Vierte la base de una vez, tapa, agita y anota cada 15 s durante 3 minutos.', 'Prolonga la recta del enfriamiento hasta el momento de la mezcla: esa es la temperatura final.', 'Repite con ácido acético 1,00 mol/L.'],
+      registro: { cols: ['Mezcla', 'T inicial (°C)', 'T final (°C)', 'ΔT (°C)'], filas: [['HCl + NaOH, 1'], ['HCl + NaOH, 2'], ['CH₃COOH + NaOH, 1'], ['CH₃COOH + NaOH, 2']] },
+      calculo: { campos: [['Va', 'Volumen de ácido', 'mL', 50], ['Ca', 'Concentración del ácido', 'mol/L', 1], ['Vb', 'Volumen de base', 'mL', 50], ['Cb', 'Concentración de la base', 'mol/L', 1], ['T0', 'Temperatura inicial', '°C', 25], ['T1', 'Temperatura final', '°C', 31.4]], formula: 'Δ<i>H</i> = −(<i>m·c</i>·Δ<i>T</i>)/<i>n</i>', f(v) { const n = Math.min(v.Va * v.Ca, v.Vb * v.Cb) / 1000, q = ((v.Va + v.Vb) * 4.184 * (v.T1 - v.T0)) / 1000; if (!(n > 0)) throw new Error('Los volúmenes y las concentraciones deben ser mayores que cero.'); return [['Calor liberado', q, 'kJ', { d: 2 }], ['Moles de agua formada', n, 'mol'], ['ΔH de neutralización', -q / n, 'kJ/mol', { d: 1, nota: 'valor aceptado: −55,8 kJ/mol para ácido y base fuertes' }]]; } },
+      analisis: ['¿Por qué el resultado es casi igual con HCl y con HNO₃?', 'Con ácido acético sale un poco menos calor. ¿En qué se gasta?', '¿Qué cambia si duplicas los dos volúmenes: ΔT, el calor o ΔH?'],
+      errores: ['Tomar como final la temperatura más alta leída, sin corregir las pérdidas.', 'Mezclar soluciones que no estaban a la misma temperatura.'], fuentes: ['chang', 'brown'],
+    },
     fuentes: ['chang', 'brown', 'atkins', 'nbs', 'petrucci'],
     escena: {
-      cam: { az: 0.6, pol: 1.2, dist: 10.5, y: 2.4 },
+      cam: { az: 0.55, pol: 1.22, dist: 12.4, y: 2.2 },
       crear(T3, g) {
-        const o = { T: T3, g }; const ext = T3.cilindro(1.45, 1.3, 2.6, '#EEF2F3', { rug: 0.9, op: 0.28, lado: 2 }); ext.renderOrder = 5; ext.position.y = 1.3; g.add(T3.sombra(2.2), ext);
-        o.vaso = T3.vaso({ r: 1.1, h: 2.4, color: '#7CC9E4', op: 0.5, marcas: 0 }); o.vaso.g.position.y = 0.55; o.vaso.nivel(0.75); g.add(o.vaso.g);
-        const tapa = T3.cilindro(1.5, 1.5, 0.14, '#D9E1E4', { rug: 0.8, op: 0.55 }); tapa.position.y = 3.0; g.add(tapa);
-        o.ter = T3.cilindro(0.07, 0.07, 3.2, '#F4F7F8', { op: 0.5 }); o.ter.position.set(0.5, 3.0, 0); g.add(o.ter); o.col = T3.cilindro(0.045, 0.045, 1, '#E5484D', { emis: 0.4 }); g.add(o.col);
-        o.agit = T3.barra([-0.45, 1.0, 0], [-0.45, 4.2, 0], 0.035, '#B7C3CC', { met: 0.6 }); g.add(o.agit); o.et = T3.etiqueta('25 °C', { alto: 0.38 }); o.et.position.set(0.5, 4.95, 0); g.add(o.et); return o;
+        // Calorímetro de vaso aislado con agitador y termómetro digital.
+        const o = { T: T3, g }; g.position.x = -0.7; const ext = T3.cilindro(1.5, 1.36, 2.7, '#EEF2F3', { rug: 0.12, op: 0.22, lado: 2, abierto: true, acabado: 'vidrio' }); ext.renderOrder = 6; ext.position.y = 1.36; const ba = T3.cilindro(1.36, 1.36, 0.1, '#D7E0E3', { rug: 0.5 }); ba.position.y = 0.05; g.add(T3.sombra(2.3), ext, ba);
+        o.vaso = T3.vaso({ r: 1.08, h: 2.35, color: '#7CC9E4', op: 0.5, marcas: 4 }); o.vaso.g.position.y = 0.12; o.vaso.nivel(0.78); g.add(o.vaso.g); const tapa = T3.cilindro(1.56, 1.56, 0.16, '#8FA0A8', { rug: 0.45, op: 0.7 }); tapa.position.y = 2.8; g.add(tapa);
+        g.add(T3.barra([0.45, 0.6, 0], [0.45, 3.7, 0], 0.05, '#C9D3D7', { met: 0.85, rug: 0.25 })); const man = T3.barra([0.45, 3.5, 0], [0.45, 4.2, 0], 0.13, '#1F2E35', { rug: 0.5 }); g.add(man, T3.tubo([[0.45, 4.2, 0], [0.7, 4.6, 0.1], [2, 3.4, 0.3], [2.5, 0.6, 0.1], [2.7, 0.25, 0.2]], 0.03, '#1A262C', { rug: 0.7 }));
+        o.agit = new THREE.Group(); o.agit.add(T3.barra([-0.45, 0.6, 0], [-0.45, 4.1, 0], 0.03, '#C9D3D7', { met: 0.85, rug: 0.25 })); const ar = T3.aro(0.36, 0.028, '#C9D3D7', { met: 0.85, rug: 0.25 }); ar.rotation.x = Math.PI / 2; ar.position.set(-0.12, 0.62, 0); o.agit.add(ar); g.add(o.agit); o.m = T3.medidor({ w: 1.5, titulo: 'termómetro' }); o.m.g.position.set(2.9, 0, 0.7); o.m.g.rotation.y = -0.3; g.add(o.m.g); return o;
       },
-      actualizar(o, r) { const k = Math.max(0, Math.min(1, (r.tf - 5) / 95)); o.vaso.tinte(QUIM.mezcla('#5DB4E4', '#E0675A', k)); o.meta = 0.2 + 2.6 * k; o.et.texto(`${num(r.tf, 1)} °C`); },
-      animar(o, t, dt) { o.h = (o.h || 0.5) + ((o.meta || 0.5) - (o.h || 0.5)) * Math.min(1, dt * 3); o.col.scale.y = o.h; o.col.position.set(0.5, 1.45 + o.h / 2, 0); o.agit.position.y = Math.sin(t * 2.2) * 0.12; },
+      actualizar(o, r) { const k = Math.max(0, Math.min(1, (r.tf - 5) / 95)); o.vaso.tinte(QUIM.mezcla('#5DB4E4', '#E0675A', k)); o.m.texto(num(r.tf, 1), '°C'); },
+      animar(o, t) { o.agit.position.y = 0.22 + Math.sin(t * 2.2) * 0.2; },
     },
   });
 })();

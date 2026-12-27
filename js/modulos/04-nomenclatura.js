@@ -12,7 +12,8 @@
   const conSigno = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n), 0);
 
   QUIM.modulo({
-    id: 'nomenclatura', grupo: 'general', unidad: 'U3', orden: 4, corto: 'Fórmulas y nombres', titulo: 'Fórmulas y nombres',
+    id: 'nomenclatura', sim: 'Nm', grupo: 'general', unidad: 'U3', orden: 4, corto: 'Fórmulas y nombres', titulo: 'Fórmulas y nombres',
+    claves: 'nombres iupac stock tradicional fórmula catión anión sal óxido hidróxido ácido subíndice número romano oxoanión',
     idea: 'Un compuesto iónico es eléctricamente neutro: los subíndices salen del mínimo común múltiplo de las cargas del catión y del anión. El nombre de la IUPAC dice esa composición, y el número romano de Stock, la carga del metal.',
     controles: [
       { id: 'c', et: 'Catión', tipo: 'lista', ini: 'Al', ops: Object.entries(C).map(([k, x]) => [k, `${T(x.f)}  ${x.nombre}${x.rom ? `(${x.rom})` : ''}`]) },
@@ -29,7 +30,7 @@
       ...(r.aviso || r.funcion === 'Agua' ? [] : [['En agua', AGUA[r.agua], '']]), ...(r.uso ? [['Dónde aparece', r.uso, '']] : []),
     ],
     revision: (r) => [{ ok: true, t: `Las cargas se cancelan: +${r.carga} y −${r.carga}.` }, ...(r.aviso ? [{ ok: null, t: r.aviso }] : [])],
-    viendo: (r, p) => `Cada cubo representa una carga elemental. ${r.nC} ${T(C[p.c].f)} ${r.nC === 1 ? 'aporta' : 'aportan'} ${r.carga} ${r.carga === 1 ? 'carga positiva' : 'cargas positivas'} y ${r.nA} ${T(A[p.a].f)} ${r.nA === 1 ? 'aporta' : 'aportan'} ${r.carga} ${r.carga === 1 ? 'negativa' : 'negativas'}: las dos columnas tienen la misma altura porque la unidad fórmula es neutra.`,
+    viendo: (r, p) => `Cada marca de los dos tubos es una carga elemental. ${r.nC} ${T(C[p.c].f)} ${r.nC === 1 ? 'aporta' : 'aportan'} ${r.carga} ${r.carga === 1 ? 'carga positiva' : 'cargas positivas'} y ${r.nA} ${T(A[p.a].f)} ${r.nA === 1 ? 'aporta' : 'aportan'} ${r.carga} ${r.carga === 1 ? 'negativa' : 'negativas'}: los dos niveles coinciden porque la unidad fórmula es neutra.`,
     ojo: 'El número romano dice cuánta carga tiene cada átomo del metal, no cuántos átomos hay. En el Fe₂O₃, óxido de hierro(III), hay dos hierros y cada uno es Fe³⁺.',
     modelo: (r, p) => [
       { t: 'Cargas iguales', f: '<i>n</i><sub>catión</sub>·<i>z</i><sub>catión</sub> = <i>n</i><sub>anión</sub>·<i>z</i><sub>anión</sub>', s: `${r.nC} × ${r.zc} = ${r.nA} × ${r.za} = <b>${r.carga}</b>` },
@@ -53,29 +54,44 @@
       { t: 'Compuestos del tratamiento de agua', p: ['El sulfato de aluminio y el cloruro férrico coagulan; la cal hidratada (hidróxido de calcio) y el carbonato de sodio ablandan y corrigen el pH; el hipoclorito de sodio y el de calcio desinfectan; el permanganato de potasio oxida hierro y manganeso; el fluoruro de sodio y el ácido fluosilícico fluoran. Leer bien la fórmula evita errores de dosificación: no es lo mismo una dosis de Al₂(SO₄)₃ anhidro que de su hidrato comercial.'] },
     ],
     supuestos: ['Solo compuestos binarios y ternarios formados por un catión y un anión de las tablas; no se incluyen compuestos covalentes moleculares ni ácidos en fase gaseosa.', 'Los nombres siguen las recomendaciones de la IUPAC de 2005 y los nombres comunes de uso en tratamiento de agua.', 'La masa molar usa los pesos atómicos estándar de la IUPAC.'],
-    preguntas: ['¿Por qué el óxido de hierro(III) es Fe₂O₃ y no FeO₃?', 'Escribe la fórmula del hipoclorito de calcio y explica qué indican el prefijo y el sufijo del anión.', '¿Qué diferencia hay entre el sulfato de hierro(II) y el sulfato de hierro(III) en su uso como coagulante?', 'Una planta compra «sulfato de aluminio tipo A» con 17 % de Al₂O₃. ¿Qué fracción de la masa es aluminio?'],
+    preguntas: [
+      ['¿Por qué el óxido de hierro(III) es Fe₂O₃ y no FeO₃?', 'Porque el compuesto es neutro. El mínimo común múltiplo de 3 y 2 es 6: hacen falta dos Fe³⁺ (+6) y tres O²⁻ (−6). FeO₃ tendría carga −3.'],
+      ['Escribe la fórmula del hipoclorito de calcio y explica qué indican el prefijo y el sufijo del anión.', 'Ca(ClO)₂. Hipo- e -ito marcan el estado de oxidación más bajo del cloro en sus oxoaniones, +1. La serie completa es ClO⁻ hipoclorito, ClO₂⁻ clorito, ClO₃⁻ clorato y ClO₄⁻ perclorato.'],
+      ['¿Qué diferencia hay entre el sulfato de hierro(II) y el sulfato de hierro(III) en su uso como coagulante?', 'El FeSO₄ aporta Fe²⁺, muy soluble a pH neutro: hay que oxidarlo o subir el pH con cal para que forme flóculo. El Fe₂(SO₄)₃ aporta Fe³⁺, que precipita enseguida como Fe(OH)₃ en un intervalo amplio de pH.'],
+      ['Una planta compra «sulfato de aluminio tipo A» con 17 % de Al₂O₃. ¿Qué fracción de la masa es aluminio?', 'En la alúmina, 2 × 26,98 ÷ 101,96 = 0,529 es aluminio. 17 % × 0,529 = 9,0 %: una dosis de 30 mg/L de producto lleva 2,7 mg/L de Al.'],
+    ],
+    quiz: [
+      ['La fórmula del fosfato de calcio es', ['Ca₃(PO₄)₂', 'CaPO₄', 'Ca₂(PO₄)₃', 'Ca₃PO₄'], 'Tres Ca²⁺ suman +6 y dos PO₄³⁻, −6. El paréntesis indica que el subíndice multiplica a todo el ion.'],
+      ['La fórmula del óxido de plomo(IV) es', ['PbO₂', 'PbO', 'Pb₂O₄', 'Pb₄O'], 'El número romano es la carga del metal: un Pb⁴⁺ pide dos O²⁻. En los iónicos se escribe la proporción más simple, PbO₂ y no Pb₂O₄.'],
+      ['El NO₂⁻ es el ion', ['nitrito', 'nitrato', 'nitruro', 'hiponitrito'], 'Tiene un oxígeno menos que el nitrato, NO₃⁻. El nitruro es N³⁻, sin oxígeno.'],
+      ['El H₂S disuelto en agua se llama ácido', ['sulfhídrico', 'sulfúrico', 'sulfuroso', 'hiposulfuroso'], 'Los ácidos sin oxígeno terminan en -hídrico. Los otros tres son oxácidos.'],
+      ['En el NaHCO₃ el estado de oxidación del carbono es', ['+4', '+2', '−4', '+3'], '1 + 1 + x + 3(−2) = 0 da x = +4, el mismo que en el CO₂: por eso calentar bicarbonato no es una reacción redox.'],
+    ],
+    resuelto: () => { const M = Q.masaMolar('Fe2(SO4)3'), f = (2 * D.ELEM.Fe.masa * 100) / M; return { q: 'Escribe la fórmula y el nombre de Stock del compuesto que forman el Fe³⁺ y el SO₄²⁻, y halla su porcentaje de hierro.', pasos: [
+      ['Igualar las cargas', 'El mínimo común múltiplo de 3 y 2 es 6.', '2 × (+3) + 3 × (−2) = 0'], ['Escribir la fórmula', 'El sulfato va entre paréntesis porque se repite.', 'Fe<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>'], ['Nombrar', 'Primero el anión y luego el metal con su carga: sulfato de hierro(III).'], ['Masa molar', '', `2 × 55,845 + 3 × 96,06 = ${num(M, 1)} g/mol`], ['Porcentaje de hierro', '', `100 × 111,69 ÷ ${num(M, 1)} = ${num(f, 1)} %`],
+    ], r: `Fe₂(SO₄)₃, sulfato de hierro(III), con ${num(f, 1)} % de hierro.` }; },
     fuentes: ['iupacRojo', 'chang', 'brown', 'romeroPurificacion'],
     escena: {
-      cam: { az: 0.3, pol: 1.28, dist: 9.8, y: 1.75, ancho: 7 },
+      cam: { az: 0.22, pol: 1.3, dist: 10.6, y: 1.75, ancho: 8 },
       crear(T3, g) {
-        const o = { T: T3, g, mod: {}, U: 0.56 }, b = T3.caja(4.4, 0.12, 1.7, '#24505F', { rug: 0.6 }); b.position.y = -0.08; g.add(T3.sombra(3.4), b);
-        // Dos torres de hasta seis cargas; los huecos separan un ion del siguiente.
-        o.tor = [[-0.95, '#E7A23B', '+'], [0.95, '#4FA3E0', '−']].map(([x, color, s]) => [...Array(6)].map(() => { const q = new THREE.Group(), c = T3.caja(1, 0.5, 1, color, { rug: 0.45 }), e = T3.etiqueta(s, { alto: 0.42 }); e.position.z = 0.62; q.add(c, e); q.position.x = x; g.add(q); return q; }));
-        o.tope = T3.barra([-1.7, 0, 0], [1.7, 0, 0], 0.018, '#FFFFFF', { emis: 0.4 }); g.add(o.tope);
-        o.et = [-1, 1].map((s) => { const e = T3.etiqueta('', { alto: 0.44 }); e.position.x = s * 1.5; g.add(e); return e; }); o.f = T3.etiqueta('', { alto: 0.62 }); o.f.position.set(0, -0.72, 0.9); g.add(o.f); return o;
+        const o = { T: T3, g, mod: {}, U: 0.42 }; g.add(T3.sombra(2.6));
+        // Dos escalas de carga, como dos termómetros: una marca por carga elemental. A los lados, los iones que la aportan.
+        const base = T3.placa(3.1, 0.14, 1.5, '#D7E0E3', { rug: 0.4 }); base.position.y = 0.07; g.add(base); o.tubo = [[-0.62, '#E7A23B', '+'], [0.62, '#3E9BD6', '−']].map(([x, color, s]) => { const v = T3.cilindro(0.3, 0.3, 3.2, '#DDF3F7', { op: 0.17, rug: 0.05, lado: 2, abierto: true }); v.position.set(x, 1.74, 0); v.renderOrder = 4; const c = T3.cilindro(0.245, 0.245, 1, color, { op: 0.82, rug: 0.1, acabado: 'liquido' }); c.position.x = x; g.add(v, c); const m = [...Array(6)].map((_, i) => { const e = T3.etiqueta(s, { alto: 0.34 }); e.position.set(x, 0.14 + (i + 0.5) * o.U, 0.3); g.add(e); const a = T3.aro(0.302, 0.009, '#FFFFFF', { emis: 0.35 }); a.rotation.x = Math.PI / 2; a.position.set(x, 0.14 + (i + 1) * o.U, 0); g.add(a); return { e, a }; }); return { c, m, x }; });
+        o.nivel = T3.barra([-1.15, 0, 0], [1.15, 0, 0], 0.014, '#FFFFFF', { emis: 0.5 }); g.add(o.nivel);
+        o.et = [-1, 1].map((s) => { const e = T3.etiqueta('', { alto: 0.4 }); e.position.set(s * 2.75, 3.72, 0); g.add(e); return e; }); o.f = T3.etiqueta('', { alto: 0.62, fondo: true }); o.f.position.set(0, 4.05, 0); g.add(o.f); return o;
       },
-      modelo(o, k, cation) { const T3 = o.T; if (cation) return k === 'NH4' ? T3.racimo('NH4^+', 0.36) : T3.atomo(C[k].f.match(/^[A-Z][a-z]?/)[0], 0.46); return FORMA[k] ? T3.molecula(FORMA[k], { k: 0.36 }).g : /^[A-Z][a-z]?\^/.test(A[k].f) ? T3.atomo(k, 0.5) : T3.racimo(A[k].f, 0.36); },
+      modelo(o, k, cation) { const T3 = o.T; if (cation) return k === 'NH4' ? T3.racimo('NH4^+', 0.42) : T3.atomo(C[k].f.match(/^[A-Z][a-z]?/)[0], 0.62); return FORMA[k] ? T3.molecula(FORMA[k], { k: 0.42 }).g : /^[A-Z][a-z]?\^/.test(A[k].f) ? T3.atomo(k, 0.72) : T3.racimo(A[k].f, 0.42); },
       actualizar(o, r, p) {
-        for (const l of Object.values(o.mod)) l.forEach((m) => { m.visible = false; }); let tope = 0;
+        for (const l of Object.values(o.mod)) l.forEach((m) => { m.visible = false; });
         [[r.nC, r.zc, p.c, true], [r.nA, r.za, p.a, false]].forEach(([n, z, k, cat], j) => {
           const s = cat ? -1 : 1, id = (cat ? 'c' : 'a') + k, l = (o.mod[id] = o.mod[id] || []); while (l.length < n) { const m = this.modelo(o, k, cat); o.g.add(m); l.push(m); }
-          o.tor[j].forEach((q, i) => { q.visible = i < n * z; if (!q.visible) return; const y = 0.28 + i * o.U + Math.floor(i / z) * 0.1; q.userData.y = y; q.position.y = y + 1.2 + i * 0.4; tope = Math.max(tope, y + 0.28); });
-          for (let i = 0; i < n; i++) { const m = l[i], alto = z * o.U; m.visible = true; m.position.set(s * (2.25 + (alto < 1 && n > 1 && i % 2 ? 0.95 : 0)), 0.28 + (i + 0.5) * alto - 0.28 + i * 0.1, 0); }
+          o.tubo[j].meta = n * z * o.U; o.tubo[j].m.forEach((q, i) => { q.e.visible = i < n * z; q.a.visible = i < n * z && (i + 1) % z === 0; });
+          const paso = Math.min(1.15, 3 / n); for (let i = 0; i < n; i++) { const m = l[i]; m.visible = true; m.position.set(s * (2.75 + (n > 3 ? (i % 2 ? 0.55 : -0.55) : 0)), 1.75 + (i - (n - 1) / 2) * (n > 3 ? paso * 0.62 : paso), 0); }
           o.et[j].texto(`${n} ${T(cat ? C[k].f : A[k].f)}`);
         });
-        o.tope.position.y = tope; o.et.forEach((e) => { e.position.y = tope + 0.45; }); o.f.texto(T(r.f));
+        o.f.texto(T(r.f));
       },
-      animar(o, t, dt) { const k = Math.min(1, dt * 7); o.tor.forEach((l) => l.forEach((q) => { if (q.visible) q.position.y += (q.userData.y - q.position.y) * k; })); for (const l of Object.values(o.mod)) l.forEach((m, i) => { if (m.visible) m.rotation.y = Math.sin(t * 0.6 + i) * 0.5; }); },
+      animar(o, t, dt) { o.tubo.forEach((q) => { q.h = (q.h || 0.05) + ((q.meta || 0.05) - (q.h || 0.05)) * Math.min(1, dt * 5); q.c.scale.y = q.h; q.c.position.y = 0.14 + q.h / 2; }); o.nivel.position.y = 0.14 + Math.max(...o.tubo.map((q) => q.h)); for (const l of Object.values(o.mod)) l.forEach((m, i) => { if (m.visible) m.rotation.y = t * 0.35 + i; }); },
     },
     casos: [
       { que: 'Fórmula de Al³⁺ con SO₄²⁻', calc: () => T(Q.compuesto('Al', 'SO4').f), ref: 'Al₂(SO₄)₃', tol: 0, fuente: '2 × (+3) + 3 × (−2) = 0' },

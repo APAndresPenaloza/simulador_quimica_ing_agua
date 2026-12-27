@@ -29,6 +29,7 @@
     ['general', 'pH de HCl 10⁻⁸ M (no es 8)', () => Q.pHsolucion('HCl', 1e-8), 6.98, 0.01, 'Balance de cargas, textos de química general'],
     ['general', 'pH de ácido acético 0,1 M', () => Q.pHsolucion('CH3COOH', 0.1), 2.88, 0.01, 'Ecuación cuadrática a mano'],
     ['general', 'pH de amoníaco 0,1 M', () => Q.pHsolucion('NH3', 0.1), 11.12, 0.01, 'Ecuación cuadrática a mano'],
+    ['general', 'pH de NH₄Cl 0,1 M', () => Q.pHsolucion('NH4+', 0.1), 5.12, 0.01, 'A mano: √(Ka × 0,1), con pKa 9,25'],
     ['general', 'pH de H₃PO₄ 0,1 M', () => Q.pHsolucion('H3PO4', 0.1), 1.64, 0.01, 'Ecuación cuadrática a mano (primera disociación)'],
     ['general', 'Titulación acético–NaOH: media equivalencia', () => Q.pHtitulacion('CH3COOH', 0.1, 25, 0.1, 12.5), 4.76, 0.01, 'pH = pKa'],
     ['general', 'Titulación acético–NaOH: equivalencia', () => Q.pHtitulacion('CH3COOH', 0.1, 25, 0.1, 25), 8.73, 0.01, 'Hidrólisis del acetato 0,05 M'],

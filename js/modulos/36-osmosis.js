@@ -2,7 +2,8 @@
 (function () {
   const { motor: Q, formato: F } = QUIM, { num, util } = F;
   QUIM.modulo({
-    id: 'osmosis', grupo: 'agua', orden: 18.5, corto: 'Ósmosis inversa', titulo: 'Ósmosis inversa: presión osmótica, flujo, recuperación y energía',
+    id: 'osmosis', sim: 'π', grupo: 'agua', orden: 18.5, corto: 'Ósmosis inversa', titulo: 'Ósmosis inversa: presión osmótica, flujo, recuperación y energía',
+    claves: 'membrana desalinización presión osmótica permeado rechazo salmuera recuperación polarización energía agua de mar nanofiltración',
     idea: 'Si a un agua salada se le aplica una presión mayor que su presión osmótica, el agua atraviesa la membrana y la sal se queda: el flujo es proporcional a la presión neta, y cuanto más permeado se saca, más se concentra lo que queda y más energía cuesta.',
     controles: [
       { id: 'sdt', et: 'Sólidos disueltos del agua de alimentación', un: 'mg/L', min: 200, max: 45000, log: true, ini: 35000 },
@@ -61,20 +62,37 @@
       { t: 'Recuperación y energía', p: ['La recuperación es la fracción del agua de alimentación que sale como permeado. Recuperar más ahorra agua cruda y pretratamiento, pero concentra la salmuera, sube la presión necesaria y aumenta el riesgo de que precipiten carbonato de calcio, yeso o sílice. La energía mínima para desalar agua de mar al 50 % es de 1,06 kWh/m³ (Elimelech y Phillip, 2011); las plantas modernas, con intercambiadores de presión que recuperan el 95 % de la energía del concentrado, gastan de 2,5 a 3,5 kWh/m³.'] },
     ],
     supuestos: ['La sal se trata como NaCl a 25 °C con el coeficiente osmótico de Pitzer; las aguas salobres reales tienen otros iones y φ algo distinto.', 'Un solo elemento con concentración media logarítmica en el lado de alimentación, polarización por concentración de 1,1 y pérdida de presión de 1 bar.', 'A y B no cambian con la temperatura en el cálculo (la permeabilidad real baja cerca de 3 % por °C por debajo de 25 °C; el escenario de agua fría la corrige a mano).', 'Bomba con 80 % de eficiencia; sin pretratamiento ni bombeo de captación.'],
-    preguntas: ['¿Por qué una planta de agua de mar recupera 40–50 % y una de agua salobre 75–85 %?', 'Si subes la presión, ¿por qué el permeado sale con menos sal aunque B no cambie?', 'Calcula cuánta salmuera produce una planta de 1000 m³/d al 45 % y propón qué hacer con ella.', 'Con la segunda gráfica, ¿qué parte de la energía se pierde si no hay recuperador?'],
+    preguntas: [
+      ['¿Por qué una planta de agua de mar recupera 40–50 % y una de agua salobre 75–85 %?', 'Cuanto más permeado se saca, más se concentra lo que queda. Con 35.000 mg/L y 45 %, el rechazo sale a 63.500 mg/L y 52 bar de presión osmótica: más allá, la membrana no aguanta. Con 3.000 mg/L la presión osmótica es de 2,4 bar y el límite lo pone la incrustación de CaCO₃, CaSO₄ y sílice.'],
+      ['Si subes la presión, ¿por qué el permeado sale con menos sal aunque B no cambie?', 'El flujo de agua crece con la presión neta y el de sal no: depende solo de la diferencia de concentración. La misma sal queda repartida en más agua.'],
+      ['Calcula cuánta salmuera produce una planta de 1.000 m³/d de permeado al 45 % y propón qué hacer con ella.', 'Entra 1.000 ÷ 0,45 = 2.222 m³/d y salen 1.222 m³/d de salmuera, casi el doble de salada que el mar. Se descarga con difusores que la diluyan rápido, se mezcla con otra agua o se evapora para sacar sal.'],
+      ['Con la segunda gráfica, ¿qué parte de la energía se pierde si no hay recuperador?', 'El rechazo es el 55 % del agua y sale casi a la presión de entrada. A 60 bar y 45 %, el gasto es de 4,6 kWh/m³ sin recuperador y de 2,7 con uno del 95 %: se pierde el 41 %.'],
+    ],
+    quiz: [
+      ['En la ósmosis inversa el agua pasa hacia el lado', ['menos concentrado, empujada por la presión', 'más concentrado, sin aplicar presión', 'más caliente', 'más concentrado, empujada por la presión'], 'Sin presión pasaría al revés. Hay que superar la presión osmótica.'],
+      ['La presión osmótica del agua de mar es cercana a', ['27 bar', '2,7 bar', '270 bar', '1 bar'], 'Por eso las plantas trabajan entre 55 y 70 bar.'],
+      ['Si la presión aplicada iguala a la osmótica, el flujo de agua', ['es cero', 'es máximo', 'va hacia la sal', 'se duplica'], 'La presión neta es la fuerza que mueve el agua: ΔP − Δπ.'],
+      ['La polarización de la concentración es', ['la sal que se acumula junto a la membrana', 'la carga eléctrica del agua', 'la pérdida de presión en la bomba', 'el cambio de pH del permeado'], 'Sube la presión osmótica local y favorece la incrustación. Se reduce con más velocidad de flujo.'],
+      ['Con 75 % de recuperación y 2.000 mg/L en la entrada, el rechazo tiene cerca de', ['8.000 mg/L', '2.667 mg/L', '500 mg/L', '6.000 mg/L'], '2.000 ÷ (1 − 0,75): casi toda la sal queda en la cuarta parte del agua.'],
+    ],
+    resuelto: () => { const v = (2 * 5 * 0.0831446 * 298.15) / 58.443, p = Q.presionOsmoticaSDT(5000), J = 3 * (15 - p), A = 500000 / 24 / J; return { q: 'Un pozo salobre tiene 5.000 mg/L de sales, como NaCl, a 25 °C. Halla su presión osmótica, el flujo a 15 bar con una membrana de <i>A</i> = 3,0 L/(m²·h·bar) y el área para 500 m³/día. No tengas en cuenta la concentración a lo largo de la membrana.', pasos: [
+      ['Presión osmótica ideal', 'Cada NaCl da dos partículas.', `<i>π</i> = 2 × (5,0/58,44) × 0,08314 × 298,15 = ${num(v, 2)} bar`], ['Corregir', 'A esta concentración el coeficiente osmótico es cercano a 0,93.', `<i>π</i> = ${num(p, 2)} bar`], ['Flujo de agua', '', `<i>J</i> = 3,0 × (15 − ${num(p, 2)}) = ${num(J, 1)} L/(m²·h)`], ['Área', '500 m³/día son 20.833 L/h.', `20.833 ÷ ${num(J, 1)} = ${num(A, 0)} m²`],
+    ], r: `${num(p, 1)} bar, ${num(J, 0)} L/(m²·h) y ${num(A, 0)} m², unos ${num(Math.ceil(A / 37), 0)} elementos de 37 m². En la práctica se diseña con 20 a 25 L/(m²·h) para que la membrana se ensucie menos.` }; },
     fuentes: ['mulder', 'crittenden', 'elimelech', 'pitzer', 'robinson', 'edzwald'],
     escena: {
-      cam: { az: 0.35, pol: 1.15, dist: 11, y: 1.4 },
+      cam: { az: 0.34, pol: 1.15, dist: 12, y: 1.4, ancho: 9 },
       crear(T3, g) {
-        const o = { T: T3, g }; const c = T3.caja(6, 2.6, 2.2, '#DDF3F7', { op: 0.12, rug: 0.06, lado: 2 }); c.position.y = 1.3; c.renderOrder = 4; g.add(c, T3.sombra(3.4));
-        const mem = T3.caja(6, 0.05, 2.15, '#F2CF3B', { op: 0.55, emis: 0.15 }); mem.position.y = 1.0; g.add(mem);
-        o.sal = T3.enjambre({ n: 220, r: 0.07, color: '#E5484D', caja: [5.8, 1.45, 2.0], y0: 1.08, vel: 0.5 }); o.agF = T3.enjambre({ n: 120, r: 0.05, color: '#58B4F0', caja: [5.8, 1.45, 2.0], y0: 1.08, vel: 0.8 }); o.agP = T3.enjambre({ n: 140, r: 0.05, color: '#58B4F0', caja: [5.8, 0.9, 2.0], y0: 0.05, vel: 0.8 });
-        g.add(o.sal.obj, o.agF.obj, o.agP.obj); o.flecha = T3.flecha([-3.6, 1.8, 0], [-3.05, 1.8, 0], '#F4F7F8', 0.05); g.add(o.flecha); o.et = T3.etiqueta('', { alto: 0.34 }); o.et.position.set(0, 3.1, 0); g.add(o.et); return o;
+        // Celda plana de flujo tangencial: arriba el agua salada, abajo el permeado, y la membrana en medio.
+        const o = { T: T3, g }, me = { met: 0.78, rug: 0.32 }; o.v = T3.tanque([6, 2.7, 2.2], { agua: false }); g.add(o.v.g, T3.sombra(3.8)); const L = { op: 0.26, rug: 0.08, acabado: 'liquido' }, s = T3.caja(5.94, 1.58, 2.14, '#4FA7CF', L), p = T3.caja(5.94, 0.94, 2.14, '#8FD6EE', { ...L, op: 0.16 }); s.position.y = 1.87; p.position.y = 0.5; s.renderOrder = p.renderOrder = 2; g.add(s, p);
+        const mem = T3.caja(5.98, 0.035, 2.17, '#EBD9A0', { rug: 0.65, op: 0.93 }); mem.position.y = 1.06; const so = T3.caja(5.98, 0.05, 2.17, '#B9C2C5', { rug: 0.9, op: 0.8 }); so.position.y = 1.01; g.add(mem, so); [[-3.0, 1.9, -1], [3.0, 1.9, 1], [3.0, 0.45, 1]].forEach(([x, y, d]) => { g.add(T3.barra([x, y, 0], [x + d * 1.15, y, 0], 0.17, '#8FA0A8', me)); const b = T3.cilindro(0.26, 0.26, 0.1, '#5B6B73', me); b.rotation.z = Math.PI / 2; b.position.set(x + d * 0.06, y, 0); g.add(b); });
+        [['alimentación', -4.0, 2.45], ['concentrado', 4.05, 2.45], ['permeado', 4.05, 1.0]].forEach(([t, x, y]) => { const e = T3.etiqueta(t, { alto: 0.32, fondo: true }); e.position.set(x, y, 0); g.add(e); });
+        o.sal = T3.enjambre({ n: 220, r: 0.055, color: '#E5484D', caja: [5.8, 1.45, 2.0], y0: 1.1, vel: 0.5 }); o.agF = T3.enjambre({ n: 120, r: 0.04, color: '#58B4F0', caja: [5.8, 1.45, 2.0], y0: 1.1, vel: 0.8 }); o.agP = T3.enjambre({ n: 140, r: 0.04, color: '#58B4F0', caja: [5.8, 0.88, 2.0], y0: 0.05, vel: 0.8 });
+        g.add(o.sal.obj, o.agF.obj, o.agP.obj); o.et = T3.etiqueta('', { alto: 0.4, fondo: true }); o.et.position.set(0, 3.25, 0); g.add(o.et); return o;
       },
       actualizar(o, r, p) { o.sal.meta(Math.min(220, 20 + 200 * Math.log10(1 + p.sdt / 1000) / 1.7)); o.agP.meta(r.Jw > 0 ? Math.min(140, 20 + r.Jw * 4) : 0); o.flujo = Math.min(1.5, r.Jw / 20); o.et.texto(`${num(p.P, 0)} bar, ${num(r.Jw, 1)} L/(m²·h)`); },
       animar(o, t, dt) {
         const f = o.flujo || 0; o.sal.mover(dt, (P, U, a) => { U[a] += 0.02; if (P[a] > 2.8) P[a] = -2.8; });
-        o.agF.mover(dt, (P, U, a) => { U[a + 1] -= 0.05 * f; }); o.agP.mover(dt, (P, U, a) => { U[a] += 0.01; if (P[a] > 2.8) P[a] = -2.8; });
+        o.agF.mover(dt, (P, U, a) => { U[a + 1] -= 0.05 * f; U[a] += 0.02; if (P[a] > 2.8) P[a] = -2.8; }); o.agP.mover(dt, (P, U, a) => { U[a] += 0.01; if (P[a] > 2.8) P[a] = -2.8; });
       },
     },
   });

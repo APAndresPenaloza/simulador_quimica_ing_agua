@@ -2,7 +2,8 @@
 (function () {
   const { motor: Q, datos: D, formato: F } = QUIM, { num, util } = F, T = (f) => Q.formulaTexto(f);
   QUIM.modulo({
-    id: 'coligativas', grupo: 'general', unidad: 'U5', comp: 1, orden: 7.5, corto: 'Propiedades coligativas', titulo: 'Propiedades coligativas: presión de vapor, ebullición, congelación y ósmosis',
+    id: 'coligativas', sim: 'ΔT', grupo: 'general', unidad: 'U5', comp: 1, orden: 7.5, corto: 'Propiedades coligativas', titulo: 'Propiedades coligativas: presión de vapor, ebullición, congelación y ósmosis',
+    claves: 'crioscopía ebulloscopía presión osmótica raoult van’t hoff congelación ebullición presión de vapor anticongelante',
     idea: 'Las propiedades coligativas dependen del número de partículas de soluto, no de su identidad: todas salen de que el soluto baja el potencial químico del disolvente.',
     controles: [
       { id: 'sv', et: 'Disolvente', tipo: 'lista', ini: 'agua', ops: Object.entries(D.SOLVENTES).map(([k, v]) => [k, `${v.nombre} (Kf ${num(v.Kf, 2)}, Kb ${num(v.Kb, 2)} °C·kg/mol)`]) },
@@ -60,23 +61,38 @@
       { t: 'Electrolitos y factor de van ’t Hoff', p: ['Un electrolito fuerte se disocia en iones, y cada ion cuenta como partícula: i ideal es el número de iones por fórmula. En la práctica i es algo menor porque los iones de carga opuesta se asocian en pares, sobre todo con cargas dobles: el MgSO₄ 0,05 m tiene i = 1,3 en lugar de 2.'] },
     ],
     supuestos: ['Disoluciones ideales y diluidas: las fórmulas son lineales en la molalidad y pierden exactitud por encima de 1 mol/kg.', 'Soluto no volátil que no entra en el sólido que se congela.', 'Los factores de van ’t Hoff medidos son de disoluciones 0,050 m (Chang); a otra concentración cambian.', 'La molaridad para la presión osmótica se estima con el volumen del disolvente más el del soluto con densidad 1,5 g/mL.', 'La presión de vapor del agua sale de la ecuación de Antoine del laboratorio; para los otros disolventes solo se da la fracción molar.'],
-    preguntas: ['¿Por qué se echa sal y no azúcar a las carreteras con hielo, si las dos bajan el punto de congelación?', 'Calcula la presión osmótica de la sangre (unos 0,30 osmol/L a 37 °C) y explica por qué el suero se prepara al 0,9 % de NaCl.', 'Con la gráfica de presión de vapor, explica por qué el ascenso ebulloscópico es pequeño comparado con el descenso crioscópico.', '¿Por qué el ciclohexano es mejor disolvente que el agua para medir masas molares por crioscopía?'],
+    preguntas: [
+      ['¿Por qué se echa sal y no azúcar a las carreteras con hielo, si las dos bajan el punto de congelación?', 'Por mol, la sal da dos partículas y el azúcar una; por gramo la diferencia es mayor, porque el NaCl pesa 58 g/mol y la sacarosa, 342. Un kilogramo de sal baja la temperatura casi 12 veces más que uno de azúcar.'],
+      ['Calcula la presión osmótica de la sangre (unos 0,30 osmol/L a 37 °C) y explica por qué el suero se prepara al 0,9 % de NaCl.', '<i>π</i> = 0,30 × 0,08314 × 310 = 7,7 bar. El NaCl al 0,9 % tiene 9 ÷ 58,44 = 0,154 mol/L, es decir, 0,308 osmol/L: la misma presión. Con agua pura los glóbulos rojos se hincharían hasta romperse, y con más sal se arrugarían.'],
+      ['Con la gráfica de presión de vapor, explica por qué el ascenso ebulloscópico es pequeño comparado con el descenso crioscópico.', 'Cerca de 100 °C la curva de vapor es muy empinada (3,6 kPa por grado) y una baja pequeña de presión se recupera con pocas décimas. En números, K = RT²M/ΔH, y fundir pide casi siete veces menos calor que vaporizar: 1,86 frente a 0,52 °C·kg/mol.'],
+      ['¿Por qué el ciclohexano es mejor disolvente que el agua para medir masas molares por crioscopía?', 'Su constante es 20 °C·kg/mol, frente a 1,86. El mismo soluto baja la temperatura once veces más, y el error del termómetro pesa menos.'],
+    ],
+    quiz: [
+      ['Todas son 0,1 mol/kg. ¿Cuál se congela a menor temperatura?', ['CaCl₂', 'NaCl', 'sacarosa', 'urea'], 'Da tres partículas por fórmula; el NaCl, dos, y las otras, una.'],
+      ['Las propiedades coligativas dependen', ['del número de partículas disueltas', 'del tamaño de cada partícula', 'del color del soluto', 'de si el soluto es orgánico'], 'Un mol de iones Na⁺ y uno de moléculas de urea tienen el mismo efecto.'],
+      ['Una membrana semipermeable separa agua pura de agua salada. El agua pasa', ['hacia el lado salado', 'hacia el lado puro', 'por igual en los dos sentidos', 'solo si se aplica presión'], 'Va de donde su potencial químico es mayor a donde es menor. Para invertirla hay que superar la presión osmótica.'],
+      ['Una solución de glucosa 0,5 mol/kg hierve, a 1 atm, a', ['100,26 °C', '100,52 °C', '99,74 °C', '100,93 °C'], '0,52 × 0,5 = 0,26 °C por encima del agua pura.'],
+      ['El factor de van ’t Hoff medido del NaCl 0,1 mol/kg es 1,87 y no 2 porque', ['parte de los iones se atraen y se mueven juntos', 'la sal no se disuelve por completo', 'parte del agua se evapora al medir', 'el ion sodio se hidroliza en el agua'], 'Cada ion se rodea de iones contrarios. El efecto crece con la concentración y con la carga.'],
+    ],
+    resuelto: () => { const m = (6.6 - 1.92) / 20, n = m * 0.05, M = 1.5 / n; return { q: 'Se disuelven 1,50 g de un compuesto apolar en 50,0 g de ciclohexano (congela a 6,60 °C; <i>K</i><sub>f</sub> = 20,0 °C·kg/mol). La solución congela a 1,92 °C. Halla la masa molar.', pasos: [
+      ['Descenso', '', 'Δ<i>T</i> = 6,60 − 1,92 = 4,68 °C'], ['Molalidad', 'El compuesto no se ioniza: <i>i</i> = 1.', `<i>m</i> = 4,68 ÷ 20,0 = ${num(m, 3)} mol/kg`], ['Moles en 50,0 g de disolvente', '', `${num(m, 3)} × 0,0500 = ${num(n, 4)} mol`], ['Masa molar', '', `1,50 ÷ ${num(n, 4)} = ${num(M, 0)} g/mol`],
+    ], r: `${num(M, 0)} g/mol, la del naftaleno (C₁₀H₈). Con agua el descenso habría sido de solo 0,44 °C, y además no se disuelve en ella.` }; },
     fuentes: ['chang', 'brown', 'atkins', 'petrucci'],
     escena: {
-      cam: { az: 0.2, pol: 1.25, dist: 10, y: 2.1 },
+      cam: { az: 0.2, pol: 1.25, dist: 10.6, y: 2.4 },
       crear(T3, g) {
-        const o = { T: T3, g }; const r = 0.55, x = 1.2, v = '#DDF3F7';
-        [[-x], [x]].forEach(([px]) => { const c = T3.cilindro(r, r, 4, v, { op: 0.16, rug: 0.06, lado: 2, abierto: true }); c.position.set(px, 2.4, 0); c.renderOrder = 4; g.add(c); });
-        const base = T3.barra([-x, 0.4, 0], [x, 0.4, 0], r, v, { op: 0.16, lado: 2 }); base.renderOrder = 4; g.add(base, T3.sombra(2.6));
-        const mem = T3.caja(0.06, 1.1, 1.1, '#F2CF3B', { op: 0.55, emis: 0.2 }); mem.position.set(0, 0.4, 0); g.add(mem);
-        o.izq = T3.cilindro(r * 0.93, r * 0.93, 1, '#7CC9E4', { op: 0.5, propio: true }); o.der = T3.cilindro(r * 0.93, r * 0.93, 1, '#7CC9E4', { op: 0.5, propio: true }); o.fondo = T3.barra([-x, 0.4, 0], [x, 0.4, 0], r * 0.93, '#7CC9E4', { op: 0.5 }); g.add(o.izq, o.der, o.fondo);
-        o.en = T3.enjambre({ n: 120, r: 0.06, color: '#E5484D', cil: { r: 0.48, h: 2 }, y0: 0.6, vel: 0.6 }); o.en.obj.position.x = x; g.add(o.en.obj);
-        o.et = T3.etiqueta('', { alto: 0.34 }); g.add(o.et); return o;
+        const o = { T: T3, g }, r = 0.55, x = 1.2, V = { op: 0.17, rug: 0.05, lado: 2 }, bo = { op: 0.7, rug: 0.08 };
+        [-x, x].forEach((px) => { const c = T3.cilindro(r, r, 4.2, '#DDF3F7', { ...V, abierto: true }); c.position.set(px, 2.75, 0); c.renderOrder = 4; const b = T3.aro(r, 0.022, '#EAF8FA', bo); b.rotation.x = Math.PI / 2; b.position.set(px, 4.85, 0); g.add(c, b); });
+        const cu = T3.barra([-x - 0.1, 0.65, 0], [x + 0.1, 0.65, 0], r, '#DDF3F7', V); cu.renderOrder = 4; g.add(cu, T3.sombra(2.8)); [-x, x].forEach((px) => { const p = T3.placa(0.7, 0.14, 1.3, '#8FA0A8', { rug: 0.4, met: 0.3 }); p.position.set(px, 0.07, 0); g.add(p); });
+        [-0.08, 0.08].forEach((d) => { const b = T3.cilindro(0.74, 0.74, 0.07, '#8FA0A8', { met: 0.75, rug: 0.35 }); b.rotation.z = Math.PI / 2; b.position.set(d, 0.65, 0); g.add(b); }); const mem = T3.cilindro(0.56, 0.56, 0.05, '#F2CF3B', { rug: 0.7, op: 0.9 }); mem.rotation.z = Math.PI / 2; mem.position.set(0, 0.65, 0); g.add(mem);
+        const L = { op: 0.5, propio: true, rug: 0.08, acabado: 'liquido' }; o.izq = T3.cilindro(r * 0.93, r * 0.93, 1, '#7CC9E4', L); o.der = T3.cilindro(r * 0.93, r * 0.93, 1, '#7CC9E4', L); o.fondo = T3.barra([-x, 0.65, 0], [x, 0.65, 0], r * 0.93, '#7CC9E4', { op: 0.5, rug: 0.08 }); [o.izq, o.der, o.fondo].forEach((m) => { m.renderOrder = 2; }); g.add(o.izq, o.der, o.fondo);
+        o.en = T3.enjambre({ n: 120, r: 0.05, color: '#E5484D', cil: { r: 0.48, h: 2 }, y0: 0.65, vel: 0.6 }); o.en.obj.position.x = x; g.add(o.en.obj); o.l1 = T3.barra([-x - 0.9, 0, 0], [x + 1.7, 0, 0], 0.01, '#FFFFFF', { emis: 0.4 }); o.l2 = T3.barra([x + 0.6, 0, 0], [x + 1.7, 0, 0], 0.01, '#FFFFFF', { emis: 0.4 }); o.cota = new THREE.Group(); g.add(o.l1, o.l2, o.cota);
+        o.et = T3.etiqueta('', { alto: 0.4, fondo: true }); g.add(o.et); return o;
       },
-      actualizar(o, r) { const dh = Math.min(2.2, 0.35 + Math.log10(1 + r.pi) * 0.9); o.hi = 2.2 - dh / 2; o.hd = 2.2 + dh / 2; o.en.meta(Math.min(120, 15 + r.m * r.i * 30)); o.et.texto(`π = ${num(r.pi, r.pi < 10 ? 2 : 0)} atm`); },
+      actualizar(o, r) { const dh = Math.min(2.2, 0.35 + Math.log10(1 + r.pi) * 0.9); o.hi = 2.55 - dh / 2; o.hd = 2.55 + dh / 2; o.en.meta(Math.min(120, 15 + r.m * r.i * 30)); o.et.texto(`π = ${num(r.pi, r.pi < 10 ? 2 : 0)} atm`); },
       animar(o, t, dt) {
-        o.a = (o.a || 2.2) + ((o.hi || 2.2) - (o.a || 2.2)) * Math.min(1, dt * 2); o.b = (o.b || 2.2) + ((o.hd || 2.2) - (o.b || 2.2)) * Math.min(1, dt * 2);
-        const s = (m, h, x) => { const a = h - 0.4; m.scale.y = a; m.position.set(x, 0.4 + a / 2, 0); }; s(o.izq, o.a, -1.2); s(o.der, o.b, 1.2); o.en.alto(Math.max(0.5, o.b - 0.7)); o.en.mover(dt); o.et.position.set(1.2, o.b + 0.7, 0);
+        o.a = (o.a || 2.55) + ((o.hi || 2.55) - (o.a || 2.55)) * Math.min(1, dt * 2); o.b = (o.b || 2.55) + ((o.hd || 2.55) - (o.b || 2.55)) * Math.min(1, dt * 2);
+        const s = (m, h, x) => { const a = h - 0.65; m.scale.y = a; m.position.set(x, 0.65 + a / 2, 0); }; s(o.izq, o.a, -1.2); s(o.der, o.b, 1.2); o.en.alto(Math.max(0.5, o.b - 0.7)); o.en.mover(dt); o.l1.position.y = o.a; o.l2.position.y = o.b; o.et.position.set(3.35, (o.a + o.b) / 2, 0);
       },
     },
   });
