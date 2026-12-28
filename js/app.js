@@ -64,7 +64,7 @@
   const normal = (t) => F.plano(String(t)).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   let IDX = null;
   const indice = () => IDX || (IDX = QUIM.MODULOS.flatMap((m) => [{ t: m.titulo, s: `Módulo, ${m.comp ? 'complementario' : m.unidad && m.grupo !== 'agua' ? 'unidad ' + m.unidad.slice(1) : 'agua'}`, h: `#${m.id}`, k: normal(`${m.corto} ${m.titulo} ${m.idea} ${m.claves || ''}`), w: 3 }, ...(m.teoria || []).map((x) => ({ t: x.t, s: `Teoría de ${F.plano(m.corto)}`, h: `#${m.id};vista=teoria`, k: normal(x.t), w: 1.4 }))])
-    .concat((QUIM.GLOSARIO || []).map(([t, d]) => ({ t, s: 'Glosario', h: `#glosario;t=${encodeURIComponent(t)}`, k: normal(t), w: 1.6 })), PAGS().map(([id, t, d]) => ({ t, s: 'Herramienta', h: `#${id}`, k: normal(`${t} ${d || ''}`), w: 2 })), [{ t: 'Simulacro de examen', s: 'Herramienta', h: '#simulacro', k: 'simulacro examen seguimiento parcial quiz', w: 2 }]));
+    .concat((QUIM.GLOSARIO || []).map(([t, d]) => ({ t, s: 'Glosario', h: `#glosario;t=${encodeURIComponent(t)}`, k: normal(t), w: 1.6 })), PAGS().map(([id, t, d]) => ({ t, s: 'Herramienta', h: `#${id}`, k: normal(`${t} ${d || ''}`), w: 2 })), (QUIM.recorridos ? QUIM.recorridos() : []).map((x) => ({ t: x.t, s: `Recorrido de ${x.l.length} temas`, h: `#${x.l[0].id};recorrido=${x.id}`, k: normal(`recorrido ${x.t} ${x.d}`), w: 2 })), [{ t: 'Simulacro de examen', s: 'Herramienta', h: '#simulacro', k: 'simulacro examen seguimiento parcial quiz', w: 2 }]));
   function hallar(q) {
     const ps = normal(q).split(/\s+/).filter(Boolean); if (!ps.length) return [];
     return indice().map((x) => { const t = normal(x.t); let n = 0; for (const w of ps) { const i = x.k.indexOf(w); if (i < 0 && !t.includes(w)) return null; n += t.startsWith(w) ? 4 : new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(t) ? 3 : t.includes(w) ? 1.5 : 1; } return { x, n: n * x.w }; }).filter(Boolean).sort((a, b) => b.n - a.n).slice(0, 9).map((o) => o.x);
@@ -80,13 +80,14 @@
   const PEST = [['simular', 'Simular', () => true], ['teoria', 'Teoría', (m) => (m.teoria || []).length], ['practicar', 'Practicar', (m) => m.reto || m.quiz || m.resuelto || (m.preguntas || []).length], ['lab', 'Laboratorio', (m) => m.practica]];
   function mostrar(m, q) {
     const otro = M !== m; M = m; p = limpio(m, q || (guardado.p || {})[m.id]); marcar(m.id); solo('modulo'); llevar3d($('vista')); titulo(m.titulo); document.body.classList.toggle('sin-escena', !hay3d || !m.escena);
-    $('unidad').textContent = unidadDe(m); $('titulo').innerHTML = rico(m.titulo); $('idea').innerHTML = rico(m.idea);
+    const rec = q && q.recorrido && QUIM.recorrido ? QUIM.recorrido(q.recorrido) : null, enRec = rec && rec.l.includes(m), l = enRec ? rec.l : QUIM.MODULOS.filter((x) => seg(x) === seg(m)), i = l.indexOf(m), dir = (x) => `#${x.id}${enRec ? ';recorrido=' + rec.id : ''}`;
+    $('unidad').textContent = enRec ? `${rec.t}, paso ${i + 1} de ${l.length}` : unidadDe(m); $('titulo').innerHTML = rico(m.titulo); $('idea').innerHTML = rico(m.idea);
     $('casos').innerHTML = (m.escenarios || []).map(([n], i) => `<button type="button" data-caso="${i}">${rico(n)}</button>`).join('');
     $('ojo').innerHTML = m.ojo ? `<h2>Error común</h2><p>${rico(m.ojo)}</p>` : ''; retoAct = null; $('reto').innerHTML = ''; fundamento(m);
     if (QUIM.estudio) QUIM.estudio.modulo(m, { quiz: $('quiz'), resuelto: $('resuelto'), preguntas: $('preguntas'), practica: $('practica') }, app);
-    const l = QUIM.MODULOS.filter((x) => seg(x) === seg(m)), i = l.indexOf(m), ir = (x, t, c) => (x ? `<a href="#${x.id}" class="${c}" title="${esc(F.plano(x.corto))}" aria-label="${t}: ${esc(F.plano(x.corto))}">${c === 'ant' ? '‹' : '›'}</a>` : `<span class="${c}" aria-hidden="true"></span>`);
+    const ir = (x, t, c) => (x ? `<a href="${dir(x)}" class="${c}" title="${esc(F.plano(x.corto))}" aria-label="${t}: ${esc(F.plano(x.corto))}">${c === 'ant' ? '‹' : '›'}</a>` : `<span class="${c}" aria-hidden="true"></span>`);
     $('pestanas').innerHTML = `<div role="tablist" aria-label="Partes del módulo">${PEST.filter((x) => x[2](m)).map(([v, t]) => `<button type="button" role="tab" id="t-${v}" data-vista="${v}" aria-controls="v-${v}">${t}</button>`).join('')}</div><div class="saltos">${ir(l[i - 1], 'Módulo anterior', 'ant')}${ir(l[i + 1], 'Módulo siguiente', 'sig')}</div>`;
-    $('sigue').innerHTML = [[l[i - 1], 'Anterior'], [l[i + 1], 'Siguiente']].map(([x, t]) => (x ? `<a href="#${x.id}"><small>${t}</small>${rico(x.corto)}</a>` : '<span></span>')).join('');
+    $('sigue').innerHTML = [[l[i - 1], 'Anterior'], [l[i + 1], 'Siguiente']].map(([x, t]) => (x ? `<a href="${dir(x)}"><small>${t}</small>${rico(x.corto)}</a>` : enRec && t === 'Siguiente' ? '<a href="#inicio"><small>Fin del recorrido</small>Volver al inicio</a>' : '<span></span>')).join('');
     ver3(q && q.vista && PEST.some((x) => x[0] === q.vista && x[2](m)) ? q.vista : 'simular'); pintarControles(); calcular(true); if (m.reto) nuevoReto(); if (QUIM.estudio) { QUIM.estudio.marca(m.id, 'v'); avances(); }
     if (otro) { G.scrollTo(0, 0); $('ficha').scrollTop = 0; }
   }

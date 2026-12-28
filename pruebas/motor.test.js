@@ -1,7 +1,7 @@
 // node --test pruebas/motor.test.js   ·   Comprueba el motor contra valores de referencia y recorre los módulos con valores al azar.
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path');
 const js = path.join(__dirname, '..', 'js');
-['datos', 'formato', 'quimica', 'fisicoquimica', 'agua', 'verificacion', 'glosario', 'estudio', 'simulacro', 'paginas', 'app'].forEach((f) => require(path.join(js, f + '.js')));
+['datos', 'formato', 'quimica', 'fisicoquimica', 'agua', 'verificacion', 'glosario', 'recorridos', 'estudio', 'simulacro', 'paginas', 'app'].forEach((f) => require(path.join(js, f + '.js')));
 fs.readdirSync(path.join(js, 'modulos')).filter((f) => f.endsWith('.js')).sort().forEach((f) => require(path.join(js, 'modulos', f)));
 const { QUIM } = globalThis, Q = QUIM.motor, F = QUIM.formato;
 QUIM.mezcla = QUIM.mezcla || ((a) => a);
@@ -58,6 +58,14 @@ test('simulacro: cada seguimiento toma sus unidades, arma, califica y no repite'
 
 test('simulacro: el mismo código da el mismo examen', () => { const S = QUIM.simulacro, s = S.opciones()[0][0], q = (c) => S.armar(s, 10, QUIM.azar(c), 'mix', 'mix').map((x) => x.q).join('|'); assert.ok(q(2026)); assert.equal(q(2026), q(2026)); assert.notEqual(q(2026), q(2027)); });
 
+test('recorridos: temas sin repetir, y con menos de tres módulos no se muestran', () => {
+  const vistos = new Set(), hay = new Set(QUIM.MODULOS.map((m) => m.id));
+  for (const [id, t, d, l] of QUIM.RECORRIDOS) {
+    assert.ok(/^[a-z]+$/.test(id) && t && d.endsWith('.') && !vistos.has(id), id); vistos.add(id); assert.ok(l.length >= 3 && new Set(l).size === l.length, id);
+    const r = QUIM.recorrido(id), n = l.filter((x) => hay.has(x)).length; assert.equal(r ? r.l.length : 0, n >= 3 ? n : 0, id); if (hay.size >= 55) assert.equal(n, l.length, `${id} nombra un módulo que no existe`);
+  }
+  assert.equal(QUIM.recorrido('otro'), null);
+});
 test('calculadoras y tablas de datos: valores finitos y texto limpio', () => {
   const P = QUIM.paginas, mal = /\bNaN\b|undefined|null|\[object|Infinity|∞/;
   for (const c of P.CALC) { const v = P.leerCalc(c, P.inicial(c)); if (c.html) { assert.ok(!mal.test(c.html(v)), c.id); continue; } for (const [e, x] of c.f(v)) assert.ok(typeof x === 'number' ? Number.isFinite(x) : x && !mal.test(x), `${c.id}, ${e}: ${x}`); }

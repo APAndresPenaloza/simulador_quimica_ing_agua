@@ -14,14 +14,14 @@
     ['verificacion', 'Verificación', 'Comparación de los cálculos con valores publicados'],
   ];
   const mods = (g, app) => QUIM.MODULOS.filter((m) => app.seg(m) === g);
-  const UNIDAD = { U1: 'Materia, energía y estructura atómica', U2: 'Enlace y fuerzas intermoleculares', U3: 'Nomenclatura y reacciones', U4: 'Estequiometría', U5: 'Soluciones y concentración', U6: 'Equilibrio y ácido-base' };
+  const UNIDAD = QUIM.simulacro.UNIDADES; // los nombres de las unidades se cambian en simulacro.js
   P.UNIDAD = UNIDAD;
   /** Símbolo de dos letras de la casilla: el del módulo (sim) o las dos primeras letras de su nombre. */
   const simbolo = (m) => m.sim || F.plano(m.corto).replace(/[^A-Za-zÁÉÍÓÚáéíóúñ]/g, '').slice(0, 2);
 
   // ---------------------------------------------------------------- Portada
   P.inicio = (v, q, app) => {
-    const E = QUIM.estudio, R = QUIM.PROYECTO || {}, L = QUIM.MODULOS, ult = L.find((m) => m.id === app.guardado.id), sig = ult || L[0], total = E.global(), nPreg = L.reduce((a, m) => a + (m.quiz || []).length, 0), nLab = L.filter((m) => m.practica).length;
+    const E = QUIM.estudio, R = QUIM.PROYECTO || {}, L = QUIM.MODULOS, ult = L.find((m) => m.id === app.guardado.id), sig = ult || L[0], total = E.global(), nPreg = L.reduce((a, m) => a + (m.quiz || []).length, 0), nLab = L.filter((m) => m.practica).length, recs = QUIM.recorridos ? QUIM.recorridos() : [];
     const casilla = (m) => `<a class="el${m === ult ? ' ult' : ''}" href="#${m.id}" style="--k:${Math.round(E.avance(m.id) * 100)}%"><b>${rico(simbolo(m))}</b><span>${rico(m.corto)}</span></a>`;
     const segs = app.GRUPOS.filter((g) => /^s\d$/.test(g[0])).map(([g, t]) => [g, t, mods(g, app)]).filter((x) => x[2].length), otros = [['agua', 'Química del agua', 'De la planta, el río y el pozo: aplica todo lo anterior.'], ['comp', 'Complementarios', 'Temas fuera del programa del curso.']].map(([g, t, s]) => [g, t, s, mods(g, app)]).filter((x) => x[3].length);
     const cuenta = [`${QUIM.formato.cuantos(L.length, 'módulo', 'módulos')} en 3D con cálculo en vivo y teoría con fuentes`, nPreg && `${QUIM.formato.cuantos(nPreg, 'pregunta explicada', 'preguntas explicadas')}`, nLab && `${QUIM.formato.cuantos(nLab, 'guía', 'guías')} de laboratorio`].filter(Boolean);
@@ -29,6 +29,7 @@
     <section class="mapa"><div><h2>Mapa del curso</h2><p class="nota">Cada casilla se llena a medida que lees la teoría, aciertas las preguntas y resuelves los retos.${total > 0 ? ` Llevas ${num(total * 100, 0)} % del total.` : ''}</p></div>
       ${segs.length ? `<div class="unidades">${segs.map(([g, t, ms], i) => { const us = [...new Set(ms.map((m) => m.unidad))].sort(); return `<div class="segm" style="--liq:var(--${g})"><p class="seg-t" style="grid-column:${2 * i + 1} / span 2">${t}</p>${us.map((u) => `<div class="uni" style="grid-column:${Number(u.slice(1))}"><h3>Unidad ${u.slice(1)}<span>${UNIDAD[u]}</span></h3><div class="fichas">${ms.filter((m) => m.unidad === u).map(casilla).join('')}</div></div>`).join('')}</div>`; }).join('')}</div>` : ''}
       ${otros.map(([g, t, s, ms]) => `<div class="franja ${g}"><p class="seg-t">${t}</p><p class="nota">${s}</p><div class="fichas">${ms.map(casilla).join('')}</div></div>`).join('')}
+      ${recs.length ? `<div><h2>Recorridos</h2><p class="nota">Varios temas en orden para responder una sola pregunta. Los botones de anterior y siguiente siguen el recorrido.</p><div class="recos">${recs.map((x) => `<div class="reco"><div><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p></div><ol>${x.l.map((m) => `<li><a href="#${m.id};recorrido=${x.id}" style="--liq:var(--${app.seg(m)});--k:${Math.round(E.avance(m.id) * 100)}%"><b>${rico(simbolo(m))}</b><span>${rico(m.corto)}</span></a></li>`).join('')}</ol></div>`).join('')}</div></div>` : ''}
       <div><h2>Para consultar</h2><div class="utiles">${P.LISTA.filter((x) => x[0] !== 'inicio').map(([id, t, d]) => `<a href="#${id}"><b>${t}</b><span>${d}.</span></a>`).join('')}${R.examen ? `<a href="${esc(R.examen)}" target="_blank" rel="noopener"><b>Examen por seguimientos ↗</b><span>El banco de preguntas del curso, en otra página.</span></a>` : ''}</div></div>
       ${total > 0 ? '<p><button type="button" class="btn sec" id="borrar-av">Borrar mi avance</button></p>' : ''}</section>`;
     if (app.hay3d()) { app.llevar3d(v.querySelector('#hielo')); QUIM.tres.mostrar('portada', HIELO, null, null); } else v.querySelector('#hielo').remove();

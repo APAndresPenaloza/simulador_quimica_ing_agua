@@ -13,7 +13,7 @@ Laboratorio virtual en 3D de química general y química del agua para el curso 
 
 ## Herramientas
 
-- **Portada:** mapa del curso, con el avance de cada módulo.
+- **Portada:** mapa del curso, con el avance de cada módulo, y recorridos que ordenan varios temas para responder una sola pregunta (del río a la llave, agua de pozo, un análisis bien hecho…).
 - **Simulacro de examen:** teoría y problemas por seguimiento, con tiempo, nota sobre 5,0 y solución. Con un código, todo un grupo recibe el mismo examen.
 - **Tabla periódica** de 118 elementos, **calculadoras** (masa molar, balanceo, concentraciones, disoluciones, pH, balance iónico, dosificación), **datos y constantes**, **formulario** y **glosario**.
 - Buscador, pantalla completa para exponer, imagen de la escena, informe imprimible, CSV y enlace con los valores de un caso.
@@ -117,7 +117,7 @@ Es una herramienta de estudio. Los modelos son simplificados y no reemplazan un 
 | `js/verificacion.js` | Casos de verificación con valores de referencia |
 | `js/modulos/` | Un archivo por módulo |
 | `js/estudio.js`, `js/simulacro.js` | Preguntas, problemas resueltos, guías, avance y examen |
-| `js/paginas.js`, `js/glosario.js` | Portada, tabla periódica, calculadoras, datos, formulario y glosario |
+| `js/paginas.js`, `js/glosario.js`, `js/recorridos.js` | Portada, tabla periódica, calculadoras, datos, formulario, glosario y recorridos |
 | `js/escena3d.js`, `js/graficas.js`, `js/app.js` | Vista 3D, gráficas y navegación |
 | `css/estilos.css` | Estilos, también para imprimir |
 | `app.webmanifest`, `sw.js` | Para instalarlo en el celular y usarlo sin conexión |
