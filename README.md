@@ -128,6 +128,18 @@ Es una herramienta de estudio. Los modelos son simplificados y no reemplazan un 
 
 La carpeta `skill/` tiene la skill de Claude que genera y amplía este laboratorio (`simulador-quimica-agua.skill`). Ver `skill/README.md`.
 
+## Cómo se desarrolla
+
+Con [Spec Kit](https://github.com/github/spec-kit): primero se escribe qué debe hacer, después cómo, y solo entonces se cambia el código.
+
+| Dónde | Qué hay |
+|---|---|
+| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Las reglas que todo cambio respeta |
+| [`specs/001-laboratorio-quimica/`](specs/001-laboratorio-quimica/spec.md) | Qué hace el laboratorio (`spec.md`), cómo está hecho (`plan.md`) y qué se comprobó (`tasks.md`) |
+| `pruebas/` | Al menos una prueba por cada requisito `FR-xxx` |
+
+`npm test` corre todas las pruebas, también en un navegador si Playwright está instalado. Deben pasar antes de subir un cambio a `main`.
+
 ## Autores
 
 Andrés Mauricio Peñaloza Fernández. 2026-2. Institución Universitaria de Santa Marta (USM)

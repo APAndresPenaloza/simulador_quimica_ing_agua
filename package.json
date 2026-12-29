@@ -1,0 +1,9 @@
+{
+  "name": "laboratorio-quimica",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Laboratorio virtual en 3D de química general y del agua. Se abre con index.html, sin instalar nada.",
+  "scripts": {
+    "test": "node --test \"pruebas/*.test.js\""
+  }
+}
